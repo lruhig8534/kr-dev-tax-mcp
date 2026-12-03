@@ -215,6 +215,13 @@ node --test
 
 빌드 단계가 없는 순수 JavaScript이며 ESM(ECMAScript 모듈) 형식을 사용합니다. MCP SDK 없이 줄 단위 JSON-RPC 2.0(`initialize`, `notifications/initialized`, `ping`, `tools/list`, `tools/call`, `prompts/list`, `prompts/get`)을 직접 구현했습니다.
 
+## English
+
+Interview-style Korean tax diagnosis for developer founders, covering startup tax relief, sole proprietor vs corporation, and VAT.
+Install: `claude mcp add kr-dev-tax -- npx -y kr-dev-tax-mcp`
+Start with `/kr-dev-tax:interview`.
+Output is in Korean. Results are estimates, not tax advice.
+
 ## 라이선스
 
 MIT. 저작권자 Jihun Lim, 2026.

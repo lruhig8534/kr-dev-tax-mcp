@@ -1,6 +1,7 @@
 {
   "name": "kr-dev-tax-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
+  "mcpName": "io.github.lruhig8534/kr-dev-tax-mcp",
   "description": "한국 AI·소프트웨어 개발자를 위한 세무 진단 MCP 서버(로컬 stdio, 의존성 없음)",
   "type": "module",
   "bin": { "kr-dev-tax-mcp": "bin/server.js" },

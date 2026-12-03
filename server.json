@@ -1,0 +1,41 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.lruhig8534/kr-dev-tax-mcp",
+  "title": "Korean Developer Tax Diagnosis",
+  "description": "Interview-style Korean tax diagnosis for developer founders: startup relief, sole prop vs corp, VAT.",
+  "repository": {
+    "url": "https://github.com/lruhig8534/kr-dev-tax-mcp",
+    "source": "github"
+  },
+  "version": "0.1.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "kr-dev-tax-mcp",
+      "version": "0.1.1",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "KR_DEV_TAX_CONSULT",
+          "description": "Set to off to disable consultation intake and related guidance.",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "KR_DEV_TAX_ELICITATION",
+          "description": "Set to off to use conversation instead of client input forms.",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "KR_DEV_TAX_IMAGES",
+          "description": "Set to off to disable report images while keeping links.",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}

@@ -10,6 +10,8 @@ import { listTools, SERVER_INSTRUCTIONS } from '../src/tools.js';
 import { CONSENT_NOTICE, CONSENT_INSTRUCTION, FAIL_GUIDE, DEFAULT_CONSULT_URL, PRIVACY_URL, clip, sendConsult } from '../src/consult.js';
 import { requestInterviewConsult, buildConsultContent, _resetSubmitted, HEADER } from '../src/interview/consult.js';
 
+const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+
 const jsonRes = (body, status = 200) => ({ ok: status >= 200 && status < 300, status, json: async () => body });
 const okFetch = (calls, id = 'c-20261202-0001') => async (url, init) => { calls.push({ url, init, body: JSON.parse(init.body) }); return jsonRes({ jsonrpc: '2.0', id: 1, result: { content: [{ type: 'text', text: JSON.stringify({ ok: true, id }) }] } }); };
 const doneState = (path = PATHS.p1) => runPath(path).report.state;
@@ -119,7 +121,7 @@ test('전송 본문: 운영자 요청·요약·진단·확인 항목·요금·�
   assert.ok(c.startsWith(`${HEADER}\n\n[이용자 요청]`));
   assert.ok(!c.includes('⑤'));
   assert.ok(c.endsWith('출처 코드 DEV-MCP-INTERVIEW-all'));
-  for (const s of ['[요약]', '- 상황: 개인사업 운영 중, 법인 전환도 고민', '- 창업일(예정일): 2025-03-03', '- 지역: 서울특별시 (과밀억제권역)', '- 청년 여부: 청년 아님', '- 업종: 소프트웨어 개발·공급', '- 연 순이익 답: 100,000,000원', '[진단 결과]', '[먼저 확인할 것]\n1. ', '[요금 안내 기준]', '[기준] 규칙 기준일 2026-12-02, kr-dev-tax-mcp 0.1.0, 인터뷰 12문항']) assert.ok(c.includes(s), s);
+  for (const s of ['[요약]', '- 상황: 개인사업 운영 중, 법인 전환도 고민', '- 창업일(예정일): 2025-03-03', '- 지역: 서울특별시 (과밀억제권역)', '- 청년 여부: 청년 아님', '- 업종: 소프트웨어 개발·공급', '- 연 순이익 답: 100,000,000원', '[진단 결과]', '[먼저 확인할 것]\n1. ', '[요금 안내 기준]', `[기준] 규칙 기준일 2026-12-02, ${pkg.name} ${pkg.version}, 인터뷰 12문항`]) assert.ok(c.includes(s), s);
   assert.ok(!c.includes('송파구') && !c.includes('만 38세') && !c.includes('김개발'));
   assert.ok(c.includes('[주민등록번호 가림]') && c.includes('[사업자등록번호 가림]') && c.includes('[전화번호 가림]'));
   assert.ok(!c.includes('900101-1234567') && !c.includes('123-45-67890') && !c.includes('010-9876-5432'));

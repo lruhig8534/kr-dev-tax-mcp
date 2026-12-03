@@ -1,9 +1,12 @@
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { sendConsult, consultEnabled, TRIGGER_IDS, DEFAULT_CONSULT_URL } from '../src/consult.js';
 import { listTools } from '../src/tools.js';
 import { createHandler } from '../src/rpc.js';
 import { rules } from './helpers.mjs';
+
+const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
 const ON = { KR_DEV_TAX_CONSULT: 'on', KR_DEV_TAX_CONSULT_URL: 'https://example.invalid/mcp' };
 // 2026-12-02: 도구 방식 전송에는 이용자 동의 원문(consent_quote)이 필요하다.
@@ -53,6 +56,7 @@ test('전송 시 mask 적용, 필수 인자, trigger_id, JSON-RPC request_consul
   assert.equal(a.trigger_id, '개발자 세무진단 · 개인·법인 비교 · 상황 확인 전 · 지역 확인 전');
   assert.ok(a.content.startsWith('이용자가 진단을 마치고 상담을 신청했습니다.'));
   assert.ok(a.content.endsWith('출처 코드 DEV-MCP-CONVERSION'));
+  assert.ok(a.content.includes(`[기준] 규칙 기준일 2026-12-01, ${pkg.name} ${pkg.version}, 계산기 상담`));
   assert.ok(a.content.length <= 2000);
   assert.ok(a.content.includes('[전화번호 가림]') && a.content.includes('[사업자등록번호 가림]'));
   assert.ok(!a.content.includes('010-1234-5678') && !a.content.includes('123-45-67890'));
