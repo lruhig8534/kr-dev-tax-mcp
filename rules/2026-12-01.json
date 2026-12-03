@@ -1,0 +1,164 @@
+{
+  "rules_version": "2026-12-01",
+  "as_of": "2026-12-01",
+  "basis": [
+    {"id": "B-TLCA2", "law": "조세특례제한법", "article": "제2조제1항제9호·제10호·제10호의2", "mst": "284389", "promulgated": "2026-03-17", "effective": "2026-09-18", "checked": "2026-12-01", "status": "verified"},
+    {"id": "B-TLCA6", "law": "조세특례제한법", "article": "제6조", "mst": "284389", "promulgated": "2026-03-17", "effective": "2026-09-18", "staged_note": "2027-01-01 시행예정본(MST 280409) 제6조 본문은 현행과 같음", "checked": "2026-12-01", "status": "verified"},
+    {"id": "B-TLCA10", "law": "조세특례제한법", "article": "제10조제1항", "mst": "284389", "promulgated": "2026-03-17", "effective": "2026-09-18", "checked": "2026-12-01", "status": "verified"},
+    {"id": "B-TLCA16-2", "law": "조세특례제한법", "article": "제16조의2", "mst": "284389", "promulgated": "2026-03-17", "effective": "2026-09-18", "checked": "2026-12-01", "status": "verified"},
+    {"id": "B-TLCA127", "law": "조세특례제한법", "article": "제127조", "mst": "284389", "promulgated": "2026-03-17", "effective": "2026-09-18", "staged_note": "본문은 확인했으나 중복 적용의 실제 해석은 확인 필요", "checked": "2026-12-01", "status": "verified"},
+    {"id": "B-TLCA132", "law": "조세특례제한법", "article": "제132조제1항·제2항", "mst": "284389", "promulgated": "2026-03-17", "effective": "2026-09-18", "checked": "2026-12-01", "status": "verified"},
+    {"id": "B-TLCA-D5", "law": "조세특례제한법 시행령", "article": "제5조", "mst": "288915", "promulgated": "2026-08-18", "effective": "2026-09-18", "note": "2026-12-03 법제처 조회: 2026-12-03 시행 조세특례제한법 시행령(MST 292453) 제5조 개정은 제8항 제3호의 인용 조항 표기(「외국환거래법 시행령」 제15조의2제1항 → 제15조의2제1호)만 바뀌었으며 감면율·요건은 같다. 2027-01-01 시행예정본(MST 283625) 제5조도 같다. 기존 근거의 mst·effective와 규칙 기준일은 유지한다.", "checked": "2026-12-03", "status": "verified"},
+    {"id": "B-MPA-D2", "law": "수도권정비계획법 시행령", "article": "제2조", "promulgated": "2025-10-01", "effective": "2025-10-01", "checked": "2026-12-01", "status": "verified"},
+    {"id": "B-MPA-A1", "law": "수도권정비계획법 시행령", "article": "별표1", "mst": "277967", "effective": "2025-10-01", "checked": "2026-12-01", "status": "verified"},
+    {"id": "B-VATA21", "law": "부가가치세법", "article": "제21조", "mst": "276117", "promulgated": "2025-10-01", "effective": "2026-01-02", "checked": "2026-12-01", "status": "verified"},
+    {"id": "B-VATA24", "law": "부가가치세법", "article": "제24조제1항제3호", "mst": "276117", "promulgated": "2025-10-01", "effective": "2026-01-02", "checked": "2026-12-01", "status": "verified"},
+    {"id": "B-VATA53-2", "law": "부가가치세법", "article": "제53조의2", "mst": "276117", "promulgated": "2025-10-01", "effective": "2026-01-02", "checked": "2026-12-01", "status": "verified"},
+    {"id": "B-VATD33", "law": "부가가치세법 시행령", "article": "제33조제2항", "mst": "283641", "promulgated": "2026-02-27", "effective": "2026-02-27", "staged_note": "조회 응답과 사실 자료의 시행일 표기가 달라 확인 필요", "checked": "2026-12-01", "status": "verified"},
+    {"id": "B-ITA47", "law": "소득세법", "article": "제47조제1항", "mst": "280405", "promulgated": "2025-12-23", "effective": "2026-01-01", "staged_note": "조회 응답과 사실 자료의 시행일 표기가 달라 확인 필요", "checked": "2026-12-01", "status": "verified"},
+    {"id": "B-ITA50", "law": "소득세법", "article": "제50조제1항", "mst": "280405", "promulgated": "2025-12-23", "effective": "2026-01-01", "checked": "2026-12-01", "status": "verified"},
+    {"id": "B-ITA55", "law": "소득세법", "article": "제55조제1항", "mst": "280405", "promulgated": "2025-12-23", "effective": "2026-01-01", "checked": "2026-12-01", "status": "verified"},
+    {"id": "B-ITA59", "law": "소득세법", "article": "제59조", "mst": "280405", "promulgated": "2025-12-23", "effective": "2026-01-01", "checked": "2026-12-01", "status": "verified"},
+    {"id": "B-ITA127", "law": "소득세법", "article": "제127조제1항제3호", "mst": "280405", "promulgated": "2025-12-23", "effective": "2026-01-01", "checked": "2026-12-01", "status": "verified"},
+    {"id": "B-ITA129", "law": "소득세법", "article": "제129조제1항", "mst": "280405", "promulgated": "2025-12-23", "effective": "2026-01-01", "checked": "2026-12-01", "status": "verified"},
+    {"id": "B-CTA55", "law": "법인세법", "article": "제55조제1항제1호", "mst": "280349", "promulgated": "2025-12-23", "effective": "2026-01-01", "staged_note": "조회 응답과 사실 자료의 시행일 표기가 달라 확인 필요", "checked": "2026-12-01", "status": "verified"},
+    {"id": "B-LTA92", "law": "지방세법", "article": "제92조제1항", "mst": "282559", "promulgated": "2025-12-31", "effective": "2026-01-01", "checked": "2026-12-01", "status": "verified"},
+    {"id": "B-LTA103-20", "law": "지방세법", "article": "제103조의20제1항제1호", "mst": "282559", "promulgated": "2025-12-31", "effective": "2026-01-01", "checked": "2026-12-01", "status": "verified"},
+    {"id": "B-NHI-D44", "law": "국민건강보험법 시행령", "article": "제44조제1항", "mst": "292081", "promulgated": "2026-11-30", "effective": "2026-12-01", "checked": "2026-12-01", "status": "verified"},
+    {"id": "B-NPA88", "law": "국민연금법", "article": "제88조", "mst": "291347", "promulgated": "2026-10-20", "effective": "2026-10-20", "staged_note": "본문의 요율은 확인했으나 단계적 인상 부칙의 2026년 실제 적용률은 확인 필요", "checked": "2026-12-01", "status": "verified"},
+    {"id": "B-NHI76", "law": "국민건강보험법", "article": "제76조", "checked": "2026-12-01", "status": "unverified"},
+    {"id": "B-ITA119", "law": "소득세법", "article": "제119조·제156조", "checked": "2026-12-01", "status": "unverified"}
+  ],
+  "tables": {
+    "pit_brackets": {
+      "basis_ids": ["B-ITA55"],
+      "rows": [
+        {"upto": 14000000, "base": 0, "rate": 0.06, "over": 0},
+        {"upto": 50000000, "base": 840000, "rate": 0.15, "over": 14000000},
+        {"upto": 88000000, "base": 6240000, "rate": 0.24, "over": 50000000},
+        {"upto": 150000000, "base": 15360000, "rate": 0.35, "over": 88000000},
+        {"upto": 300000000, "base": 37060000, "rate": 0.38, "over": 150000000},
+        {"upto": 500000000, "base": 94060000, "rate": 0.40, "over": 300000000},
+        {"upto": 1000000000, "base": 174060000, "rate": 0.42, "over": 500000000},
+        {"upto": null, "base": 384060000, "rate": 0.45, "over": 1000000000}
+      ]
+    },
+    "pit_local_brackets": {
+      "basis_ids": ["B-LTA92"],
+      "rows": [
+        {"upto": 14000000, "base": 0, "rate": 0.006, "over": 0},
+        {"upto": 50000000, "base": 84000, "rate": 0.015, "over": 14000000},
+        {"upto": 88000000, "base": 624000, "rate": 0.024, "over": 50000000},
+        {"upto": 150000000, "base": 1536000, "rate": 0.035, "over": 88000000},
+        {"upto": 300000000, "base": 3706000, "rate": 0.038, "over": 150000000},
+        {"upto": 500000000, "base": 9406000, "rate": 0.040, "over": 300000000},
+        {"upto": 1000000000, "base": 17406000, "rate": 0.042, "over": 500000000},
+        {"upto": null, "base": 38406000, "rate": 0.045, "over": 1000000000}
+      ]
+    },
+    "corp_brackets": {
+      "basis_ids": ["B-CTA55"],
+      "rows": [
+        {"upto": 200000000, "base": 0, "rate": 0.10, "over": 0},
+        {"upto": 20000000000, "base": 20000000, "rate": 0.20, "over": 200000000},
+        {"upto": 300000000000, "base": 3980000000, "rate": 0.22, "over": 20000000000},
+        {"upto": null, "base": 65580000000, "rate": 0.25, "over": 300000000000}
+      ]
+    },
+    "corp_local_brackets": {
+      "basis_ids": ["B-LTA103-20"],
+      "rows": [
+        {"upto": 200000000, "base": 0, "rate": 0.010, "over": 0},
+        {"upto": 20000000000, "base": 2000000, "rate": 0.020, "over": 200000000},
+        {"upto": 300000000000, "base": 398000000, "rate": 0.022, "over": 20000000000},
+        {"upto": null, "base": 6558000000, "rate": 0.025, "over": 300000000000}
+      ]
+    },
+    "earned_income_deduction": {
+      "basis_ids": ["B-ITA47"],
+      "cap": 20000000,
+      "rows": [
+        {"upto": 5000000, "base": 0, "rate": 0.70, "over": 0},
+        {"upto": 15000000, "base": 3500000, "rate": 0.40, "over": 5000000},
+        {"upto": 45000000, "base": 7500000, "rate": 0.15, "over": 15000000},
+        {"upto": 100000000, "base": 12000000, "rate": 0.05, "over": 45000000},
+        {"upto": null, "base": 14750000, "rate": 0.02, "over": 100000000}
+      ]
+    },
+    "earned_income_tax_credit": {
+      "basis_ids": ["B-ITA59"],
+      "low_limit": 1300000,
+      "low_rate": 0.55,
+      "high_base": 715000,
+      "high_rate": 0.30,
+      "caps": [
+        {"upto": 33000000, "cap": 740000, "slope": 0, "over": 0, "floor": 740000},
+        {"upto": 70000000, "cap": 740000, "slope": 0.008, "over": 33000000, "floor": 660000},
+        {"upto": 120000000, "cap": 660000, "slope": 0.5, "over": 70000000, "floor": 500000},
+        {"upto": null, "cap": 500000, "slope": 0.5, "over": 120000000, "floor": 200000}
+      ]
+    },
+    "reduction_rate_rows": {
+      "basis_ids": ["B-TLCA6"],
+      "note": "regions: NON_METRO 수도권 외, METRO_DECLINE 수도권 인구감소지역, METRO_OTHER 수도권(과밀억제권역·인구감소지역 제외), OVERCROWDED 과밀억제권역",
+      "paragraph1": [
+        {"period": "pre2026", "youth": true, "regions": ["NON_METRO", "METRO_DECLINE", "METRO_OTHER"], "rate": 1.0, "source": "제6조제1항제1호가목1)"},
+        {"period": "pre2026", "youth": true, "regions": ["OVERCROWDED"], "rate": 0.5, "source": "제6조제1항제1호가목2)"},
+        {"period": "pre2026", "youth": false, "regions": ["NON_METRO", "METRO_DECLINE", "METRO_OTHER"], "rate": 0.5, "source": "제6조제1항제1호가목2)"},
+        {"period": "pre2026", "youth": false, "regions": ["OVERCROWDED"], "rate": null, "source": "제6조제1항제1호가목(해당 구분 없음)"},
+        {"period": "post2026", "youth": true, "regions": ["NON_METRO", "METRO_DECLINE"], "rate": 1.0, "source": "제6조제1항제1호나목1)"},
+        {"period": "post2026", "youth": true, "regions": ["METRO_OTHER"], "rate": 0.75, "source": "제6조제1항제1호나목2)"},
+        {"period": "post2026", "youth": true, "regions": ["OVERCROWDED"], "rate": 0.5, "source": "제6조제1항제1호나목3)"},
+        {"period": "post2026", "youth": false, "regions": ["NON_METRO", "METRO_DECLINE"], "rate": 0.5, "source": "제6조제1항제1호나목3)"},
+        {"period": "post2026", "youth": false, "regions": ["METRO_OTHER"], "rate": 0.25, "source": "제6조제1항제1호나목4)"},
+        {"period": "post2026", "youth": false, "regions": ["OVERCROWDED"], "rate": null, "source": "제6조제1항제1호나목(해당 구분 없음)"}
+      ],
+      "paragraph6": [
+        {"period": "pre2026", "regions": ["NON_METRO", "METRO_DECLINE", "METRO_OTHER"], "rate": 1.0, "source": "제6조제6항제1호가목"},
+        {"period": "pre2026", "regions": ["OVERCROWDED"], "rate": 0.5, "source": "제6조제6항제1호나목"},
+        {"period": "post2026", "regions": ["NON_METRO", "METRO_DECLINE"], "rate": 1.0, "source": "제6조제6항제2호가목"},
+        {"period": "post2026", "regions": ["METRO_OTHER"], "rate": 0.75, "source": "제6조제6항제2호나목"},
+        {"period": "post2026", "regions": ["OVERCROWDED"], "rate": 0.5, "source": "제6조제6항제2호다목"}
+      ]
+    },
+    "region_lists": {
+      "basis_ids": ["B-MPA-A1", "B-MPA-D2", "B-TLCA2"],
+      "metro_sido": ["서울특별시", "인천광역시", "경기도"],
+      "gyeonggi_overcrowded_cities": ["의정부시", "구리시", "하남시", "고양시", "수원시", "성남시", "안양시", "부천시", "광명시", "과천시", "의왕시", "군포시"],
+      "namyangju_overcrowded_dongs": ["호평동", "평내동", "금곡동", "일패동", "이패동", "삼패동", "가운동", "수석동", "지금동", "도농동"],
+      "incheon_noncrowded_guns": ["강화군", "옹진군"],
+      "incheon_seo_noncrowded_dongs": ["대곡동", "불로동", "마전동", "금곡동", "오류동", "왕길동", "당하동", "원당동"],
+      "incheon_review_gus": ["연수구", "중구", "서구", "남동구"],
+      "incheon_overcrowded_gus": ["동구", "미추홀구", "부평구", "계양구"]
+    }
+  },
+  "values": {
+    "startup_last_date": {"value": "2027-12-31", "basis_ids": ["B-TLCA6"]},
+    "new_scheme_start_date": {"value": "2026-01-01", "basis_ids": ["B-TLCA6"]},
+    "small_revenue_limit": {"value": 104000000, "basis_ids": ["B-TLCA6"]},
+    "reduction_cap": {"value": 500000000, "basis_ids": ["B-TLCA6"]},
+    "youth_age_min": {"value": 15, "basis_ids": ["B-TLCA-D5"]},
+    "youth_age_max": {"value": 34, "basis_ids": ["B-TLCA-D5"]},
+    "military_cap_months": {"value": 72, "basis_ids": ["B-TLCA-D5"]},
+    "corp_min_tax_rate_sme": {"value": 0.07, "basis_ids": ["B-TLCA132"]},
+    "individual_min_tax_low_limit": {"value": 30000000, "basis_ids": ["B-TLCA132"]},
+    "individual_min_tax_low_rate": {"value": 0.35, "basis_ids": ["B-TLCA132"]},
+    "individual_min_tax_high_rate": {"value": 0.45, "basis_ids": ["B-TLCA132"]},
+    "basic_deduction_per_person": {"value": 1500000, "basis_ids": ["B-ITA50"]},
+    "health_rate": {"value": 0.0719, "basis_ids": ["B-NHI-D44"]},
+    "dividend_withholding_rate": {"value": 0.14, "basis_ids": ["B-ITA129"]},
+    "freelancer_withholding_rate": {"value": 0.03, "basis_ids": ["B-ITA129"]},
+    "individual_local_tax_ratio": {"value": 0.1, "basis_ids": ["B-LTA92"]},
+    "corp_bracket_review_above": {"value": 20000000000, "basis_ids": ["B-CTA55"]},
+    "rnd_general_current_rate_sme": {"value": 0.25, "basis_ids": ["B-TLCA10"]},
+    "rnd_general_increment_rate": {"value": 0.50, "basis_ids": ["B-TLCA10"]},
+    "stock_option_annual_exempt": {"value": 200000000, "basis_ids": ["B-TLCA16-2"]},
+    "stock_option_total_exempt": {"value": 500000000, "basis_ids": ["B-TLCA16-2"]}
+  },
+  "assumptions": {
+    "pension_rate_total": {"value": 0.09, "status": "assumption", "basis_ids": ["B-NPA88"], "note": "2026년 실제 적용률은 확인 필요, 이용자 변경 가능"},
+    "employer_share_ratio": {"value": 0.5, "status": "assumption", "basis_ids": [], "note": "직장가입자 보험료를 사업주와 근로자가 절반씩 부담한다는 가정, 근거 조문 확인 필요"},
+    "deduct_social_insurance": {"value": true, "status": "assumption", "basis_ids": [], "note": "사회보험료를 과세표준에서 빼는 단순화, 근거 조문 확인 필요"},
+    "dividend_local_rate": {"value": 0, "status": "assumption", "basis_ids": [], "note": "배당 지방소득세율 근거 확인 필요, 이용자 입력"}
+  }
+}

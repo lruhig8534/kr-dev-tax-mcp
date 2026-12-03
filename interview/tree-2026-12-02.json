@@ -1,0 +1,2820 @@
+{
+  "tree_version": "interview-2026-12-02-next3-final",
+  "tree_date": "2026-12-02",
+  "rules_version": "2026-12-02",
+  "limits": {
+    "integrated_max": 12,
+    "topic_max": 10,
+    "midpoint_after": 5,
+    "midpoint_after_all": 6,
+    "protected": [
+      "G0",
+      "G1",
+      "G2",
+      "G2a",
+      "G3",
+      "G4",
+      "A1",
+      "A1a",
+      "A2",
+      "A3",
+      "A5"
+    ]
+  },
+  "intro": "창업·개인사업자·초기 법인의 세금 문제를 공인회계사의 상담 순서에 따라 묻겠습니다. 사업을 시작한 방식과 시기, 사업장 위치, 대표 나이부터 묻고 금액은 뒤에 묻습니다.\n\n답을 모르시면 「잘 모르겠어요」를 선택하시면 됩니다. 이때는 불리한 쪽으로 가정하거나 경우별 결과를 함께 보여 드립니다. 진단서에는 「확인 필요」로 따로 표시합니다.",
+  "guide": {
+    "all": "질문은 최대 12개입니다. 여섯 번째 답변 뒤에 지금까지의 내용을 정리해 보여 드립니다.\n\n마지막에는 한 줄 결론, 근거 조문, 지금 할 일, 놓치기 쉬운 부분, 가정과 확인 필요 항목을 담은 진단서를 드립니다.\n\n주민등록번호, 사업자등록번호, 이름은 묻지 않습니다. 입력하지 않으셔도 됩니다.",
+    "topic": "질문은 최대 10개입니다. 마지막에는 한 줄 결론, 근거 조문, 지금 할 일, 놓치기 쉬운 부분, 가정과 확인 필요 항목을 담은 진단서를 드립니다.\n\n주민등록번호, 사업자등록번호, 이름은 묻지 않습니다. 입력하지 않으셔도 됩니다."
+  },
+  "topics": {
+    "all": {
+      "label": "통합 인터뷰",
+      "include": null
+    },
+    "reduction": {
+      "label": "창업감면",
+      "include": [
+        "G1",
+        "G2",
+        "G2a",
+        "G3",
+        "G4",
+        "A1",
+        "A1a",
+        "A2",
+        "A3",
+        "A3a",
+        "A4",
+        "A4b",
+        "A5",
+        "A6"
+      ]
+    },
+    "conversion": {
+      "label": "개인·법인 비교",
+      "include": [
+        "G1",
+        "B0",
+        "G3",
+        "G4",
+        "A1",
+        "A1a",
+        "B1",
+        "B2",
+        "B3"
+      ]
+    },
+    "devtax": {
+      "label": "개발자 매출·외주·연구개발(R&D)",
+      "include": [
+        "G1",
+        "G5",
+        "C1",
+        "C1b",
+        "C2",
+        "C2a",
+        "C3",
+        "C1c",
+        "C2b",
+        "C2c",
+        "A6"
+      ]
+    }
+  },
+  "module_names": {
+    "A": "창업감면",
+    "B": "개인과 법인 비교",
+    "C": "매출·외주·연구개발 세금"
+  },
+  "order": [
+    "G0",
+    "G1",
+    "B0",
+    "G2",
+    "G2a",
+    "G3",
+    "G4",
+    "G5",
+    "A1",
+    "A1a",
+    "A2",
+    "A3",
+    "A3a",
+    "A4",
+    "A4b",
+    "A5",
+    "B1",
+    "B2",
+    "B3",
+    "C1",
+    "C1b",
+    "C1c",
+    "C2",
+    "C2b",
+    "C2a",
+    "C3",
+    "A6",
+    "C2c"
+  ],
+  "unknown_label": "잘 모르겠어요",
+  "blank_note": "비워 두면 「잘 모르겠어요」로 처리합니다.",
+  "questions": {
+    "G0": {
+      "module": "G",
+      "priority": 0,
+      "show_if": {
+        "eq": [
+          "topic",
+          "all"
+        ]
+      },
+      "ask": "무엇이 가장 궁금한가요? 진단서에서 이 주제의 결론과 할 일을 먼저 정리합니다.",
+      "why": "같은 사실이라도 먼저 알고 싶은 주제에 따라 결론의 순서가 달라집니다. 관심 없는 주제의 질문은 줄일 수 있습니다.",
+      "fields": [
+        {
+          "name": "focus",
+          "type": "enum",
+          "title": "가장 궁금한 주제",
+          "options": [
+            {
+              "value": "reduction",
+              "label": "창업감면 대상 여부"
+            },
+            {
+              "value": "conversion",
+              "label": "개인·법인 비교와 법인 전환"
+            },
+            {
+              "value": "devtax",
+              "label": "해외 매출·외주비 세금 처리"
+            },
+            {
+              "value": "all",
+              "label": "모든 주제"
+            },
+            {
+              "value": "unknown",
+              "label": "잘 모르겠어요"
+            }
+          ]
+        }
+      ]
+    },
+    "G1": {
+      "module": "G",
+      "priority": 10,
+      "show_if": true,
+      "ask": "지금 사업 상황은 어느 쪽에 가까운가요?",
+      "why": "개인과 법인은 세금 계산 방식이 다르고, 하던 개인사업을 법인으로 옮기면 창업에 따른 세금 감면(창업감면)에서 창업으로 보지 않습니다(조세특례제한법, 이하 조특법 제6조⑩2호). 사업 형태와 단계를 알면 필요 없는 질문을 뺄 수 있습니다.",
+      "fields": [
+        {
+          "name": "situation",
+          "type": "enum",
+          "title": "현재 사업 상황",
+          "options": [
+            {
+              "value": "pre_ind",
+              "label": "등록 전, 개인사업자 예정"
+            },
+            {
+              "value": "pre_corp",
+              "label": "등록 전, 법인 예정"
+            },
+            {
+              "value": "pre_undecided",
+              "label": "등록 전, 개인·법인 미정"
+            },
+            {
+              "value": "run_ind",
+              "label": "개인사업 운영 중, 법인 전환도 고민"
+            },
+            {
+              "value": "run_ind_stay",
+              "label": "개인사업 운영 중, 법인 계획 없음"
+            },
+            {
+              "value": "run_corp",
+              "label": "법인 운영 중"
+            },
+            {
+              "value": "ind_to_corp",
+              "label": "개인사업 운영 후 법인 설립 예정·완료"
+            },
+            {
+              "value": "unknown",
+              "label": "잘 모르겠어요"
+            }
+          ]
+        }
+      ],
+      "traps": [
+        "T-01"
+      ]
+    },
+    "G2": {
+      "module": "G",
+      "priority": 20,
+      "show_if": {
+        "not": {
+          "eq": [
+            "situation",
+            "ind_to_corp"
+          ]
+        }
+      },
+      "ask": "이 사업은 어떻게 시작했거나 시작할 예정인가요?",
+      "why": "나이와 지역 요건을 모두 갖춰도 법이 창업으로 보지 않는 네 가지 경우에 해당하면 감면을 받지 못합니다(조특법 제6조⑩). 그래서 금액보다 시작 방식을 먼저 묻습니다.",
+      "fields": [
+        {
+          "name": "origin",
+          "type": "enum",
+          "title": "사업 시작 방식",
+          "options": [
+            {
+              "value": "new",
+              "label": "완전히 새로 시작"
+            },
+            {
+              "value": "took_over",
+              "label": "타인의 사업·사업용 자산을 인수해 동종 사업 시작"
+            },
+            {
+              "value": "reopened",
+              "label": "폐업했던 사업과 같은 종류의 사업 재시작"
+            },
+            {
+              "value": "expansion",
+              "label": "기존 사업 확장·업종 추가"
+            },
+            {
+              "value": "own_sole_prop",
+              "label": "하던 개인사업을 법인으로 이전 예정·완료",
+              "show_if": {
+                "var": "has_corp_scenario"
+              }
+            },
+            {
+              "value": "unknown",
+              "label": "잘 모르겠어요"
+            }
+          ]
+        }
+      ],
+      "traps": [
+        "T-01",
+        "T-02"
+      ]
+    },
+    "G2a": {
+      "module": "G",
+      "priority": 60,
+      "show_if": {
+        "eq": [
+          "origin",
+          "took_over"
+        ]
+      },
+      "ask": "사업이나 자산을 어떤 방식으로 넘겨받았나요?",
+      "why": "자산을 사들였더라도 그 비율이 법령 기준(100분의 30) 이하이면 창업으로 봅니다(제6조⑩1호가목, 조세특례제한법 시행령 제5조제20항). 회사 사업 일부를 떼어 나와 임직원이 창업하는 경우에도 별도 요건이 있습니다(제6조⑩1호나목, 조세특례제한법 시행령 제5조제21항).",
+      "fields": [
+        {
+          "name": "takeover_type",
+          "type": "enum",
+          "title": "인수 방식",
+          "options": [
+            {
+              "value": "business",
+              "label": "사업 자체 인수(합병·분할·현물출자·사업양수 등)"
+            },
+            {
+              "value": "assets_le30",
+              "label": "자산만 매입, 창업 시 전체 사업용 자산 금액의 30% 이하"
+            },
+            {
+              "value": "assets_gt30",
+              "label": "자산만 매입, 창업 시 전체 사업용 자산 금액의 30% 초과"
+            },
+            {
+              "value": "spinoff",
+              "label": "다니던 회사의 사업 일부를 떼어 나와 대표로 창업"
+            },
+            {
+              "value": "unknown",
+              "label": "잘 모르겠어요"
+            }
+          ]
+        }
+      ],
+      "traps": [
+        "T-02"
+      ]
+    },
+    "G3": {
+      "module": "G",
+      "priority": 30,
+      "show_if": {
+        "or": [
+          {
+            "not": {
+              "eq": [
+                "topic",
+                "conversion"
+              ]
+            }
+          },
+          {
+            "eq": [
+              "current_reduction_rate",
+              "unknown"
+            ]
+          }
+        ]
+      },
+      "ask": "사업 시작일이나 예정일은 언제인가요? 개인은 사업 개시일, 법인은 설립등기일이 기준입니다.",
+      "ask_variants": [
+        {
+          "when": {
+            "eq": [
+              "situation",
+              "ind_to_corp"
+            ]
+          },
+          "ask": "지금 운영하는 개인사업은 언제 시작하셨나요?"
+        },
+        {
+          "when": {
+            "eq": [
+              "stage",
+              "pre"
+            ]
+          },
+          "ask": "사업은 언제 시작할 예정인가요? 개인은 첫 판매·서비스 시작 예정일을 입력하세요. 법인은 설립등기 예정일을 입력하면 됩니다."
+        },
+        {
+          "when": {
+            "eq": [
+              "stage",
+              "run"
+            ]
+          },
+          "ask": "사업을 시작한 날짜가 언제인가요? 개인은 사업 개시일, 법인은 설립등기일을 적습니다."
+        }
+      ],
+      "why": "2026년 1월 1일 전후로 감면 비율표가 다르며, 2027년 12월 31일 뒤에 창업하면 이 감면을 받을 수 없습니다(제6조①). 감면기간 5년도 이 날을 기준으로 셉니다.",
+      "fields": [
+        {
+          "name": "start_date",
+          "type": "date",
+          "title": "사업 시작일(YYYY-MM-DD 또는 YYYY-MM)"
+        }
+      ],
+      "validate": [
+        "g3_date"
+      ],
+      "traps": [
+        "T-18",
+        "T-19"
+      ],
+      "prefill_fields": [
+        {
+          "name": "fiscal_year_end_month",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12,
+          "title": "결산월(대화에서 말한 경우만)"
+        },
+        {
+          "name": "apply_date",
+          "type": "date",
+          "title": "개업 전 사업자등록 신청일(대화에서 말한 경우만)"
+        }
+      ]
+    },
+    "G4": {
+      "module": "G",
+      "priority": 40,
+      "show_if": {
+        "or": [
+          {
+            "not": {
+              "eq": [
+                "topic",
+                "conversion"
+              ]
+            }
+          },
+          {
+            "eq": [
+              "current_reduction_rate",
+              "unknown"
+            ]
+          }
+        ]
+      },
+      "ask": "사업자등록에 올릴 주소나 이미 올린 주소는 어디인가요? 시·도와 시·군·구까지 알려 주세요.",
+      "why": "서울 전역과 경기 일부 시는 과밀억제권역으로, 같은 청년이라도 사업장 지역에 따라 감면율이 크게 달라집니다(제6조①, 수도권정비계획법 시행령 별표1).",
+      "fields": [
+        {
+          "name": "sido",
+          "type": "enum",
+          "title": "시·도",
+          "options": [
+            {
+              "value": "서울특별시",
+              "label": "서울특별시"
+            },
+            {
+              "value": "부산광역시",
+              "label": "부산광역시"
+            },
+            {
+              "value": "대구광역시",
+              "label": "대구광역시"
+            },
+            {
+              "value": "인천광역시",
+              "label": "인천광역시"
+            },
+            {
+              "value": "광주광역시",
+              "label": "광주광역시"
+            },
+            {
+              "value": "대전광역시",
+              "label": "대전광역시"
+            },
+            {
+              "value": "울산광역시",
+              "label": "울산광역시"
+            },
+            {
+              "value": "세종특별자치시",
+              "label": "세종특별자치시"
+            },
+            {
+              "value": "경기도",
+              "label": "경기도"
+            },
+            {
+              "value": "강원특별자치도",
+              "label": "강원특별자치도"
+            },
+            {
+              "value": "충청북도",
+              "label": "충청북도"
+            },
+            {
+              "value": "충청남도",
+              "label": "충청남도"
+            },
+            {
+              "value": "전북특별자치도",
+              "label": "전북특별자치도"
+            },
+            {
+              "value": "전라남도",
+              "label": "전라남도"
+            },
+            {
+              "value": "경상북도",
+              "label": "경상북도"
+            },
+            {
+              "value": "경상남도",
+              "label": "경상남도"
+            },
+            {
+              "value": "제주특별자치도",
+              "label": "제주특별자치도"
+            },
+            {
+              "value": "undecided",
+              "label": "주소 미정"
+            },
+            {
+              "value": "unknown",
+              "label": "잘 모르겠어요"
+            }
+          ]
+        },
+        {
+          "name": "sigungu",
+          "type": "text",
+          "title": "시·군·구",
+          "maxLength": 40
+        }
+      ],
+      "validate": [
+        "g4_region"
+      ],
+      "traps": [
+        "T-08",
+        "T-09"
+      ]
+    },
+    "G5": {
+      "module": "G",
+      "priority": 50,
+      "show_if": true,
+      "ask": "어떤 매출이 있거나 생길 예정인가요? 해당 항목은 모두 선택하세요. 금액과 순서는 상관없습니다.",
+      "why": "해외 매출은 대금을 받는 방식에 따라 영세율(부가가치세율을 영으로 매기는 제도) 적용이 갈리고(부가가치세법 시행령 제33조②), 앱스토어 매출은 국내 직접 판매와 신고 구조가 다릅니다(부가가치세법 제53조의2). 이용자가 먼저 묻지 않는 부분이라 매출 경로를 미리 확인합니다.",
+      "fields": [
+        {
+          "name": "revenue_domestic_b2b",
+          "type": "boolean",
+          "title": "국내 기업에 개발 용역·SaaS(서비스형 소프트웨어) 판매"
+        },
+        {
+          "name": "revenue_domestic_b2c_direct",
+          "type": "boolean",
+          "title": "국내 개인에게 자체 웹사이트 등에서 직접 판매"
+        },
+        {
+          "name": "revenue_domestic_b2c_appstore",
+          "type": "boolean",
+          "title": "게임 플랫폼 국내 판매(앱스토어·구글플레이·스팀 등)"
+        },
+        {
+          "name": "revenue_overseas_b2b_direct",
+          "type": "boolean",
+          "title": "해외 기업과 직접 계약해 개발 용역 제공"
+        },
+        {
+          "name": "revenue_overseas_b2c_web_stripe",
+          "type": "boolean",
+          "title": "Stripe 등 해외 결제대행사로 해외 개인·기업 대금 정산"
+        },
+        {
+          "name": "revenue_overseas_b2c_appstore",
+          "type": "boolean",
+          "title": "게임 플랫폼 해외 판매(앱스토어·구글플레이·스팀 등)"
+        },
+        {
+          "name": "revenue_consulting_education",
+          "type": "boolean",
+          "title": "컨설팅·교육 판매(자문·강의 등)"
+        },
+        {
+          "name": "revenue_none",
+          "type": "boolean",
+          "title": "매출 계획 없음"
+        },
+        {
+          "name": "revenue_unknown",
+          "type": "boolean",
+          "title": "잘 모르겠어요"
+        }
+      ],
+      "traps": [
+        "T-10",
+        "T-11",
+        "T-12"
+      ],
+      "selection": {
+        "prefix": "revenue",
+        "aliases": [
+          "revenue_main",
+          "revenue_second"
+        ],
+        "list": "revenue_types",
+        "options": [
+          {
+            "value": "domestic_b2b",
+            "label": "국내 기업에 개발 용역·SaaS(서비스형 소프트웨어) 판매"
+          },
+          {
+            "value": "domestic_b2c_direct",
+            "label": "국내 개인에게 자체 웹사이트 등에서 직접 판매"
+          },
+          {
+            "value": "domestic_b2c_appstore",
+            "label": "게임 플랫폼 국내 판매(앱스토어·구글플레이·스팀 등)"
+          },
+          {
+            "value": "overseas_b2b_direct",
+            "label": "해외 기업과 직접 계약해 개발 용역 제공"
+          },
+          {
+            "value": "overseas_b2c_web_stripe",
+            "label": "Stripe 등 해외 결제대행사로 해외 개인·기업 대금 정산"
+          },
+          {
+            "value": "overseas_b2c_appstore",
+            "label": "게임 플랫폼 해외 판매(앱스토어·구글플레이·스팀 등)"
+          },
+          {
+            "value": "consulting_education",
+            "label": "컨설팅·교육 판매(자문·강의 등)"
+          },
+          {
+            "value": "none",
+            "label": "매출 계획 없음"
+          },
+          {
+            "value": "unknown",
+            "label": "잘 모르겠어요"
+          }
+        ]
+      }
+    },
+    "A1": {
+      "module": "A",
+      "priority": 70,
+      "show_if": {
+        "and": [
+          {
+            "var": "a_open"
+          },
+          {
+            "or": [
+              {
+                "not": {
+                  "eq": [
+                    "topic",
+                    "conversion"
+                  ]
+                }
+              },
+              {
+                "eq": [
+                  "current_reduction_rate",
+                  "unknown"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "ask": "사업 시작일이나 예정일에 대표님은 만 몇 세인가요?",
+      "why": "대표가 청년(만 15세 이상 34세 이하)이면 같은 지역에서도 감면율이 높습니다(시행령 제5조①). 병역 기간은 최대 6년까지 나이에서 뺍니다.",
+      "fields": [
+        {
+          "name": "age",
+          "type": "integer",
+          "title": "시작일 기준 만 나이",
+          "minimum": 0,
+          "maximum": 120
+        }
+      ]
+    },
+    "A1a": {
+      "module": "A",
+      "priority": 80,
+      "show_if": {
+        "and": [
+          {
+            "and": [
+              {
+                "var": "a_open"
+              },
+              {
+                "gte": [
+                  "age",
+                  35
+                ]
+              },
+              {
+                "lte": [
+                  "age",
+                  40
+                ]
+              }
+            ]
+          },
+          {
+            "or": [
+              {
+                "not": {
+                  "eq": [
+                    "topic",
+                    "conversion"
+                  ]
+                }
+              },
+              {
+                "eq": [
+                  "current_reduction_rate",
+                  "unknown"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "ask": "병역을 마치셨다면 몇 개월 복무하셨나요? 복무한 기간이 없으면 0으로 입력하세요.",
+      "why": "병역 기간(최대 6년)을 나이에서 빼면 35~40세도 청년 요건에 해당할 수 있습니다(시행령 제5조①1호 단서).",
+      "fields": [
+        {
+          "name": "military_months",
+          "type": "integer",
+          "title": "복무 기간(개월)",
+          "minimum": 0,
+          "maximum": 600
+        }
+      ]
+    },
+    "A2": {
+      "module": "A",
+      "priority": 90,
+      "show_if": {
+        "or": [
+          {
+            "var": "a_open"
+          },
+          {
+            "and": [
+              {
+                "eq": [
+                  "topic",
+                  "all"
+                ]
+              },
+              {
+                "var": "has_overseas_b2b"
+              }
+            ]
+          }
+        ]
+      },
+      "ask": "주로 하는 사업의 업종은 무엇인가요? 함께 하는 업종이 있으면 하나 더 선택하세요.",
+      "why": "감면 대상 업종은 법에 열거되어 있으며, 정보통신업 중에서도 가상자산 매매·중개업과 뉴스제공업 등은 제외됩니다(제6조③8호).",
+      "fields": [
+        {
+          "name": "industry",
+          "type": "enum",
+          "title": "주된 업종",
+          "options": [
+            {
+              "value": "software_dev_supply",
+              "label": "소프트웨어 개발·공급(SaaS, 패키지, 앱 판매)"
+            },
+            {
+              "value": "programming",
+              "label": "주문받은 프로그램 개발"
+            },
+            {
+              "value": "system_integration",
+              "label": "시스템 통합·관리"
+            },
+            {
+              "value": "info_service",
+              "label": "정보서비스(데이터·플랫폼 운영 등, 뉴스 제공 제외)"
+            },
+            {
+              "value": "other_info_comm",
+              "label": "그 밖의 정보통신업"
+            },
+            {
+              "value": "game_dev_supply",
+              "label": "게임 개발·공급(모바일·PC 게임 제작·서비스)"
+            },
+            {
+              "value": "management_consulting",
+              "label": "경영 컨설팅(회계·세무·법률 자문 제외)"
+            },
+            {
+              "value": "education_service",
+              "label": "교육 서비스(학원·온라인 강의 등)"
+            },
+            {
+              "value": "mail_order",
+              "label": "통신판매(온라인 쇼핑몰 등)"
+            },
+            {
+              "value": "engineering_rnd",
+              "label": "연구개발·기술 서비스"
+            },
+            {
+              "value": "crypto_trading_brokerage",
+              "label": "가상자산 매매·중개"
+            },
+            {
+              "value": "other",
+              "label": "해당 업종 없음"
+            },
+            {
+              "value": "unknown",
+              "label": "잘 모르겠어요"
+            }
+          ]
+        },
+        {
+          "name": "industry_second",
+          "type": "enum",
+          "optional": true,
+          "title": "함께 하는 업종(있을 때만 선택)",
+          "options": [
+            {
+              "value": "none",
+              "label": "다른 업종 없음"
+            },
+            {
+              "value": "software_dev_supply",
+              "label": "소프트웨어 개발·공급(SaaS·패키지·앱 판매)"
+            },
+            {
+              "value": "programming",
+              "label": "주문받은 프로그램 개발"
+            },
+            {
+              "value": "system_integration",
+              "label": "시스템 통합·관리"
+            },
+            {
+              "value": "info_service",
+              "label": "정보서비스(데이터·플랫폼 운영 등, 뉴스 제공 제외)"
+            },
+            {
+              "value": "other_info_comm",
+              "label": "그 밖의 정보통신업"
+            },
+            {
+              "value": "game_dev_supply",
+              "label": "게임 개발·공급(모바일·PC 게임 제작·서비스)"
+            },
+            {
+              "value": "management_consulting",
+              "label": "경영 컨설팅(회계·세무·법률 자문 제외)"
+            },
+            {
+              "value": "education_service",
+              "label": "교육 서비스(학원·온라인 강의 등)"
+            },
+            {
+              "value": "mail_order",
+              "label": "통신판매(온라인 쇼핑몰 등)"
+            },
+            {
+              "value": "engineering_rnd",
+              "label": "연구개발·기술 서비스"
+            },
+            {
+              "value": "crypto_trading_brokerage",
+              "label": "가상자산 매매·중개"
+            },
+            {
+              "value": "other",
+              "label": "목록에 없는 다른 업종"
+            }
+          ]
+        }
+      ],
+      "traps": [
+        "T-13"
+      ]
+    },
+    "A3": {
+      "module": "A",
+      "priority": 100,
+      "show_if": {
+        "and": [
+          {
+            "var": "a_open"
+          },
+          {
+            "eq": [
+              "youth_state",
+              "youth"
+            ]
+          }
+        ]
+      },
+      "variants": [
+        {
+          "when": {
+            "and": [
+              {
+                "var": "a3_corp_form"
+              },
+              {
+                "in": [
+                  "situation",
+                  [
+                    "pre_undecided",
+                    "unknown"
+                  ]
+                ]
+              }
+            ]
+          },
+          "priority": 100,
+          "ask": "법인을 세우면 지분을 어떻게 나눌 계획인가요?",
+          "why": "법인은 대표가 지배주주등으로서 최대주주여야 청년창업으로 봅니다(시행령 제5조①2호나목).",
+          "fields": [
+            {
+              "name": "largest_shareholder",
+              "type": "enum",
+              "title": "법인 지분 계획",
+              "options": [
+                {
+                  "value": "yes_solo",
+                  "label": "대표 단독 소유 예정"
+                },
+                {
+                  "value": "yes",
+                  "label": "지분을 나누되 대표 지분이 가장 많을 예정"
+                },
+                {
+                  "value": "no",
+                  "label": "공동창업자·투자자 지분이 더 많을 예정"
+                },
+                {
+                  "value": "unknown",
+                  "label": "잘 모르겠어요"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "when": {
+            "var": "a3_corp_form"
+          },
+          "priority": 100,
+          "ask": "대표님의 법인 지분은 현재 어떻거나 어떻게 정할 예정인가요?",
+          "why": "법인은 대표가 지배주주등으로서 최대주주여야 청년창업으로 봅니다(시행령 제5조①2호나목).",
+          "fields": [
+            {
+              "name": "largest_shareholder",
+              "type": "enum",
+              "title": "법인 지분 현황·계획",
+              "options": [
+                {
+                  "value": "yes_solo",
+                  "label": "대표 단독 소유·소유 예정"
+                },
+                {
+                  "value": "yes",
+                  "label": "다른 주주도 있지만 대표 지분이 가장 많음"
+                },
+                {
+                  "value": "no",
+                  "label": "공동창업자·투자자 지분이 더 많음"
+                },
+                {
+                  "value": "unknown",
+                  "label": "잘 모르겠어요"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "when": true,
+          "priority": 210,
+          "ask": "혼자 운영하시나요, 동업(공동사업)하시나요?",
+          "why": "개인 동업은 손익분배비율(이익과 손실을 나누는 비율)이 가장 큰 사람을 대표자로 봅니다(시행령 제5조① 본문).",
+          "fields": [
+            {
+              "name": "co_business",
+              "type": "enum",
+              "title": "동업 여부",
+              "options": [
+                {
+                  "value": "solo",
+                  "label": "단독 운영"
+                },
+                {
+                  "value": "co_largest",
+                  "label": "동업, 제 손익분배비율이 가장 큼"
+                },
+                {
+                  "value": "co_not_largest",
+                  "label": "동업, 제 손익분배비율이 가장 크지는 않음"
+                },
+                {
+                  "value": "unknown",
+                  "label": "잘 모르겠어요"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "traps": [
+        "T-04"
+      ]
+    },
+    "A3a": {
+      "module": "A",
+      "priority": 190,
+      "show_if": {
+        "and": [
+          {
+            "var": "a_open"
+          },
+          {
+            "var": "a3_corp_form"
+          },
+          {
+            "eq": [
+              "largest_shareholder",
+              "yes"
+            ]
+          }
+        ]
+      },
+      "ask": "감면기간(최대 5년)에 투자 유치나 지분 정리 계획이 있나요? 그때 대표님 지분이 다른 주주보다 적어질 수 있나요?",
+      "why": "감면기간 중 대표가 최대주주가 아니게 되면 그 해부터 남은 기간 감면율이 낮아집니다(시행령 제5조②). 투자 계약 전에 이 영향을 알아야 합니다.",
+      "fields": [
+        {
+          "name": "dilution_risk",
+          "type": "enum",
+          "title": "다른 주주보다 지분이 적어질 가능성",
+          "options": [
+            {
+              "value": "yes",
+              "label": "가능성 있음"
+            },
+            {
+              "value": "no",
+              "label": "가능성 없음"
+            },
+            {
+              "value": "unknown",
+              "label": "잘 모르겠어요"
+            }
+          ]
+        }
+      ],
+      "traps": [
+        "T-05"
+      ]
+    },
+    "A4": {
+      "module": "A",
+      "priority": 170,
+      "show_if": {
+        "and": [
+          {
+            "var": "a_open"
+          },
+          {
+            "var": "a4_type"
+          }
+        ]
+      },
+      "variants": [
+        {
+          "when": {
+            "eq": [
+              "a4_type",
+              "decline"
+            ]
+          },
+          "priority": 170,
+          "ask": "사업장이 있는 시·군은 인구감소지역인가요? 행정안전부 고시 목록을 보고 답해 주세요.",
+          "why": "수도권이라도 인구감소지역이면 수도권 밖과 같은 감면율을 받습니다(제6조①1호나목1)). 도구에 목록이 없어 이용자가 직접 확인한 답이 필요합니다.",
+          "fields": [
+            {
+              "name": "decline_area",
+              "type": "enum",
+              "title": "인구감소지역 지정 여부",
+              "options": [
+                {
+                  "value": "yes",
+                  "label": "인구감소지역에 해당"
+                },
+                {
+                  "value": "no",
+                  "label": "해당하지 않음"
+                },
+                {
+                  "value": "unknown",
+                  "label": "잘 모르겠어요"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "when": {
+            "eq": [
+              "a4_type",
+              "dong"
+            ]
+          },
+          "priority": 170,
+          "ask": "사업장 주소에서 읍·면·동은 어디인가요?",
+          "why": "남양주시와 인천 서구는 동에 따라 과밀억제권역 여부가 갈립니다(수도권정비계획법 시행령 별표1).",
+          "fields": [
+            {
+              "name": "dong",
+              "type": "text",
+              "title": "읍·면·동",
+              "maxLength": 40
+            }
+          ]
+        }
+      ]
+    },
+    "A4b": {
+      "module": "A",
+      "priority": 175,
+      "show_if": {
+        "and": [
+          {
+            "var": "a_open"
+          },
+          {
+            "eq": [
+              "a4_type",
+              "dong"
+            ]
+          },
+          {
+            "var": "dong_noncrowded"
+          },
+          {
+            "not": {
+              "var": "pre2026"
+            }
+          }
+        ]
+      },
+      "ask": "사업장이 있는 시·군·구는 인구감소지역에 해당하나요? 행정안전부 고시 목록에서 확인한 결과를 선택하세요.",
+      "why": "알려 주신 동은 과밀억제권역 밖이므로, 2026년 이후 창업이면 인구감소지역 여부에 따라 감면율이 달라집니다(제6조①1호나목). 도구에 목록이 없어 이용자의 직접 확인이 필요합니다.",
+      "fields": [
+        {
+          "name": "decline_area",
+          "type": "enum",
+          "title": "인구감소지역 지정 여부",
+          "options": [
+            {
+              "value": "yes",
+              "label": "인구감소지역에 해당"
+            },
+            {
+              "value": "no",
+              "label": "해당하지 않음"
+            },
+            {
+              "value": "unknown",
+              "label": "잘 모르겠어요"
+            }
+          ]
+        }
+      ]
+    },
+    "A5": {
+      "module": "A",
+      "priority": 130,
+      "show_if": {
+        "and": [
+          {
+            "var": "a_open"
+          },
+          {
+            "or": [
+              {
+                "eq": [
+                  "youth_state",
+                  "non"
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "var": "a3_corp_form"
+                  },
+                  {
+                    "in": [
+                      "largest_shareholder",
+                      [
+                        "no",
+                        "unknown"
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "ask": "올해와 내년 매출(수입금액)은 각각 얼마로 예상하시나요? 두 금액을 원 단위로 적어 주세요.",
+      "ask_variants": [
+        {
+          "when": {
+            "eq": [
+              "stage",
+              "pre"
+            ]
+          },
+          "ask": "첫해와 둘째 해 매출(수입금액)은 각각 얼마나 예상하시나요? 각 칸에 원 단위 금액을 넣어 주세요."
+        }
+      ],
+      "why": "청년이 아니어도 그 해 수입금액이 1억4백만원 이하이면 별도 비율로 감면받을 수 있습니다(제6조⑥). 해마다 따로 판단하므로 이 금액 근처에서는 매년 결과가 달라집니다.",
+      "fields": [
+        {
+          "name": "revenue_y1",
+          "type": "number",
+          "title": "첫해(올해) 수입금액(원)",
+          "minimum": 0
+        },
+        {
+          "name": "revenue_y2",
+          "type": "number",
+          "title": "둘째 해(내년) 수입금액(원)",
+          "minimum": 0
+        }
+      ],
+      "validate": [
+        "amount_scale"
+      ],
+      "traps": [
+        "T-06",
+        "T-07"
+      ]
+    },
+    "B0": {
+      "module": "B",
+      "priority": 110,
+      "show_if": {
+        "and": [
+          {
+            "eq": [
+              "topic",
+              "conversion"
+            ]
+          },
+          {
+            "in": [
+              "situation",
+              [
+                "run_ind",
+                "ind_to_corp"
+              ]
+            ]
+          }
+        ]
+      },
+      "ask": "지금 창업중소기업 세액감면을 받고 계신가요? 받고 있다면 올해 감면율은 얼마인가요?",
+      "why": "개인사업을 법인으로 옮기면 새 법인은 창업감면을 받지 못합니다(제6조⑩2호). 현재 받는 감면이 크면 전환 시점이 달라집니다.",
+      "fields": [
+        {
+          "name": "current_reduction_rate",
+          "type": "enum",
+          "title": "올해 감면율",
+          "options": [
+            {
+              "value": "0",
+              "label": "감면받지 않음"
+            },
+            {
+              "value": "25",
+              "label": "25%"
+            },
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "75",
+              "label": "75%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            },
+            {
+              "value": "unknown",
+              "label": "잘 모르겠어요"
+            }
+          ]
+        }
+      ],
+      "traps": [
+        "T-01"
+      ]
+    },
+    "B1": {
+      "module": "B",
+      "priority": 110,
+      "show_if": {
+        "var": "b_on"
+      },
+      "ask": "1년 순이익(매출에서 경비를 뺀 금액)은 얼마인가요? 작년 실적이나 올해 예상액 중 아는 금액으로 답하면 됩니다. 대표님 생활비로 가져간 돈은 빼지 마세요.",
+      "ask_variants": [
+        {
+          "when": {
+            "eq": [
+              "stage",
+              "pre"
+            ]
+          },
+          "ask": "사업 시작 후 1~2년 안에 1년 순이익은 얼마로 예상하나요? 순이익은 매출에서 경비를 뺀 금액입니다."
+        }
+      ],
+      "why": "개인과 법인 중 세금을 덜 내는 쪽은 이익 규모에 따라 바뀝니다. 다음 두 질문에서 묻는 급여와 법인 운영비 가정도 비교 결과에 큰 영향을 줍니다.",
+      "fields": [
+        {
+          "name": "annual_profit",
+          "type": "number",
+          "title": "1년 순이익(원, 손실이면 음수)"
+        }
+      ]
+    },
+    "B2": {
+      "module": "B",
+      "priority": 120,
+      "show_if": {
+        "var": "b_on"
+      },
+      "ask": "법인 대표 급여로 1년에 얼마를 받아야 생활이 되나요? 본인 포함 기본공제 대상자는 몇 명인가요?",
+      "why": "법인 돈은 법인 소유이므로 대표가 쓰려면 급여나 배당으로 받아야 하며, 이때 세금과 사회보험료가 다시 붙습니다. 대표 급여 수준이 비교 결과를 좌우합니다.",
+      "fields": [
+        {
+          "name": "ceo_salary",
+          "type": "number",
+          "title": "대표 연 급여(원)",
+          "minimum": 0
+        },
+        {
+          "name": "dependents",
+          "type": "integer",
+          "title": "기본공제 대상 인원(본인 포함)",
+          "minimum": 1,
+          "maximum": 20
+        }
+      ],
+      "traps": [
+        "T-15"
+      ]
+    },
+    "B3": {
+      "module": "B",
+      "priority": 140,
+      "show_if": {
+        "var": "b_on"
+      },
+      "ask": "법인의 기장료(장부 작성 수수료)·등기비 등 추가 비용은 연 얼마로 예상하나요? 법인에 남은 이익은 어떻게 쓸 계획인가요?",
+      "why": "법인 운영비를 제외한 비교에서는 법인이 실제보다 유리하게 보입니다. 운영비 가정에 따라 개인과 법인의 비교 결과가 같아지는 순이익(손익분기점)이 크게 달라지며, 남은 이익을 배당하면 14% 원천징수가 더 붙습니다(소득세법 제129조①2호나목).",
+      "fields": [
+        {
+          "name": "corp_extra_cost",
+          "type": "number",
+          "title": "법인 추가 운영비(연, 원)",
+          "minimum": 0
+        },
+        {
+          "name": "retained_plan",
+          "type": "enum",
+          "title": "남은 이익 사용 계획",
+          "options": [
+            {
+              "value": "retain",
+              "label": "당분간 법인에 남겨 사업에 재투자"
+            },
+            {
+              "value": "dividend_all",
+              "label": "해마다 대부분 배당으로 수령"
+            },
+            {
+              "value": "unknown",
+              "label": "잘 모르겠어요"
+            }
+          ]
+        }
+      ],
+      "validate": [
+        "amount_scale"
+      ],
+      "traps": [
+        "T-14",
+        "T-16"
+      ]
+    },
+    "C1": {
+      "module": "C",
+      "priority": 150,
+      "show_if": {
+        "var": "has_overseas_b2b"
+      },
+      "ask": "해외 기업의 개발 대금은 어떻게 받나요? 고객사가 한국에 지사나 사업장을 두고 있나요?",
+      "why": "해외 기업에 개발 용역을 공급해도 외국환은행에서 원화로 받는 등 정해진 수령 방법을 따라야 영세율이 적용되며(부가가치세법 시행령 제33조②1호), 해외 결제대행사 정산이 해당하는지는 원문만으로 정해지지 않습니다. 고객사에 한국 사업장이 있으면 요건이 달라집니다(같은 항 2호).",
+      "fields": [
+        {
+          "name": "b2b_collection",
+          "type": "enum",
+          "title": "대금 수령 방식",
+          "options": [
+            {
+              "value": "fx_bank_krw",
+              "label": "해외 송금을 국내 은행(외국환은행)에서 원화로 수령"
+            },
+            {
+              "value": "overseas_pg_settlement",
+              "label": "Stripe 등 해외 결제대행사로 정산"
+            },
+            {
+              "value": "both",
+              "label": "국내 은행 원화 수령·해외 결제대행사 정산 병행"
+            },
+            {
+              "value": "other",
+              "label": "그 밖의 방식"
+            },
+            {
+              "value": "unknown",
+              "label": "잘 모르겠어요"
+            }
+          ]
+        },
+        {
+          "name": "customer_kr_pe",
+          "type": "enum",
+          "title": "고객사의 한국 사업장 여부",
+          "options": [
+            {
+              "value": "yes",
+              "label": "한국 사업장 있음"
+            },
+            {
+              "value": "no",
+              "label": "한국 사업장 없음"
+            },
+            {
+              "value": "unknown",
+              "label": "잘 모르겠어요"
+            }
+          ]
+        }
+      ],
+      "traps": [
+        "T-10",
+        "T-11"
+      ]
+    },
+    "C1b": {
+      "module": "C",
+      "priority": 150,
+      "show_if": {
+        "and": [
+          {
+            "eq": [
+              "topic",
+              "devtax"
+            ]
+          },
+          {
+            "var": "has_overseas_b2b"
+          }
+        ]
+      },
+      "ask": "해외 고객에게 어떤 용역을 제공하나요?",
+      "why": "영세율이 적용되는 용역 종류는 시행령에 열거되어 있습니다(부가가치세법 시행령 제33조②1호바목).",
+      "fields": [
+        {
+          "name": "service_category",
+          "type": "enum",
+          "title": "해외 공급 용역 종류",
+          "options": [
+            {
+              "value": "software_dev",
+              "label": "소프트웨어 개발"
+            },
+            {
+              "value": "programming",
+              "label": "프로그래밍"
+            },
+            {
+              "value": "system_integration",
+              "label": "시스템 통합·관리"
+            },
+            {
+              "value": "data_processing_hosting",
+              "label": "자료처리·호스팅"
+            },
+            {
+              "value": "portal_intermediation",
+              "label": "포털·인터넷 정보매개 서비스"
+            },
+            {
+              "value": "other_info_service",
+              "label": "기타 정보 서비스"
+            },
+            {
+              "value": "other",
+              "label": "목록에 없는 용역"
+            },
+            {
+              "value": "unknown",
+              "label": "잘 모르겠어요"
+            }
+          ]
+        }
+      ]
+    },
+    "C2": {
+      "module": "C",
+      "priority": 125,
+      "show_if": true,
+      "ask": "외주를 누구에게 맡기나요? 해당하는 상대를 모두 표시해 주세요. 지급액과 순서는 상관없습니다.",
+      "why": "국내 개인 프리랜서에게 원천징수대상 사업소득을 지급하면 지급자가 3%를 미리 떼어 신고·납부해야 합니다(소득세법 제127조①3호, 제129조①3호). 지급자에게 생기는 의무여서 외주 상대를 묻습니다.",
+      "fields": [
+        {
+          "name": "outsource_none",
+          "type": "boolean",
+          "title": "외주 없음"
+        },
+        {
+          "name": "outsource_kr_individual_freelancer",
+          "type": "boolean",
+          "title": "국내 개인 프리랜서"
+        },
+        {
+          "name": "outsource_overseas_individual",
+          "type": "boolean",
+          "title": "해외 개인"
+        },
+        {
+          "name": "outsource_kr_corporation",
+          "type": "boolean",
+          "title": "국내 회사(법인)"
+        },
+        {
+          "name": "outsource_unknown",
+          "type": "boolean",
+          "title": "잘 모르겠어요"
+        }
+      ],
+      "traps": [
+        "T-17",
+        "T-18a"
+      ],
+      "selection": {
+        "prefix": "outsource",
+        "aliases": [
+          "outsource_main",
+          "outsource_second"
+        ],
+        "list": "outsourcing_types",
+        "options": [
+          {
+            "value": "none",
+            "label": "외주 없음"
+          },
+          {
+            "value": "kr_individual_freelancer",
+            "label": "국내 개인 프리랜서"
+          },
+          {
+            "value": "overseas_individual",
+            "label": "해외 개인"
+          },
+          {
+            "value": "kr_corporation",
+            "label": "국내 회사(법인)"
+          },
+          {
+            "value": "unknown",
+            "label": "잘 모르겠어요"
+          }
+        ]
+      }
+    },
+    "C2a": {
+      "module": "C",
+      "priority": 180,
+      "show_if": {
+        "and": [
+          {
+            "var": "has_freelancer"
+          },
+          {
+            "in": [
+              "situation",
+              [
+                "run_ind",
+                "run_corp",
+                "ind_to_corp"
+              ]
+            ]
+          }
+        ]
+      },
+      "ask": "프리랜서 대가에서 3%를 미리 떼고 지급했나요? 신고·납부는 지급한 달의 다음 달 10일까지 해 오셨나요?",
+      "why": "이미 지급한 대가에서 원천징수(세금을 미리 떼는 일)를 빠뜨렸다면 지금 해야 할 일의 순서가 바뀝니다. 원천징수한 세금은 다음 달 10일까지 내야 하며, 요건을 갖춰 승인을 받으면 반기별로 낼 수 있습니다(소득세법 제128조).",
+      "fields": [
+        {
+          "name": "withholding_done",
+          "type": "enum",
+          "title": "원천징수 신고·납부 현황",
+          "options": [
+            {
+              "value": "yes",
+              "label": "매번 원천징수 후 신고"
+            },
+            {
+              "value": "partly",
+              "label": "일부만 처리"
+            },
+            {
+              "value": "no",
+              "label": "원천징수 없이 전액 지급"
+            },
+            {
+              "value": "unknown",
+              "label": "잘 모르겠어요"
+            }
+          ]
+        }
+      ],
+      "traps": [
+        "T-18a"
+      ]
+    },
+    "C3": {
+      "module": "C",
+      "priority": 200,
+      "show_if": true,
+      "variants": [
+        {
+          "when": {
+            "eq": [
+              "situation",
+              "run_corp"
+            ]
+          },
+          "priority": 185,
+          "ask": "연구 전담 조직·연구원이 있거나 둘 예정인가요? 직원에게 스톡옵션(주식매수선택권)을 줄 계획도 있나요?",
+          "why": "연구·인력개발비 세액공제는 연구소·전담부서 요건을 갖추고 신청해야 받습니다(조특법 제10조①③). 스톡옵션 행사이익 비과세는 벤처기업 임직원이 받은 일정 범위의 주식매수선택권에만 적용됩니다(제16조의2).",
+          "fields": [
+            {
+              "name": "rnd",
+              "type": "enum",
+              "title": "연구 조직",
+              "options": [
+                {
+                  "value": "yes",
+                  "label": "현재 있음"
+                },
+                {
+                  "value": "planning",
+                  "label": "설치·채용 예정"
+                },
+                {
+                  "value": "no",
+                  "label": "없음"
+                },
+                {
+                  "value": "unknown",
+                  "label": "잘 모르겠어요"
+                }
+              ]
+            },
+            {
+              "name": "stock_option",
+              "type": "enum",
+              "title": "스톡옵션(주식매수선택권) 부여 여부·계획",
+              "options": [
+                {
+                  "value": "granted",
+                  "label": "이미 부여함"
+                },
+                {
+                  "value": "yes",
+                  "label": "계획 있음"
+                },
+                {
+                  "value": "planning",
+                  "label": "부여 예정"
+                },
+                {
+                  "value": "no",
+                  "label": "계획 없음"
+                },
+                {
+                  "value": "unknown",
+                  "label": "잘 모르겠어요"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "when": {
+            "var": "has_corp_scenario"
+          },
+          "priority": 200,
+          "ask": "연구 전담 조직·연구원이 있거나 둘 예정인가요? 직원에게 스톡옵션(주식매수선택권)을 줄 계획도 있나요?",
+          "why": "연구·인력개발비 세액공제는 연구소·전담부서 요건을 갖추고 신청해야 받습니다(조특법 제10조①③). 스톡옵션 행사이익 비과세는 벤처기업 임직원이 받은 일정 범위의 주식매수선택권에만 적용됩니다(제16조의2).",
+          "fields": [
+            {
+              "name": "rnd",
+              "type": "enum",
+              "title": "연구 조직",
+              "options": [
+                {
+                  "value": "yes",
+                  "label": "현재 있음"
+                },
+                {
+                  "value": "planning",
+                  "label": "설치·채용 예정"
+                },
+                {
+                  "value": "no",
+                  "label": "없음"
+                },
+                {
+                  "value": "unknown",
+                  "label": "잘 모르겠어요"
+                }
+              ]
+            },
+            {
+              "name": "stock_option",
+              "type": "enum",
+              "title": "스톡옵션 부여 여부·계획",
+              "options": [
+                {
+                  "value": "granted",
+                  "label": "이미 부여함"
+                },
+                {
+                  "value": "yes",
+                  "label": "계획 있음"
+                },
+                {
+                  "value": "planning",
+                  "label": "부여 예정"
+                },
+                {
+                  "value": "no",
+                  "label": "계획 없음"
+                },
+                {
+                  "value": "unknown",
+                  "label": "잘 모르겠어요"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "when": true,
+          "priority": 200,
+          "ask": "연구 전담 조직이나 연구원을 두고 계신가요? 앞으로 둘 예정인 경우도 포함해 답해 주세요.",
+          "why": "연구·인력개발비 세액공제는 연구소·전담부서 요건을 갖추고 신청해야 받습니다(조특법 제10조①③).",
+          "fields": [
+            {
+              "name": "rnd",
+              "type": "enum",
+              "title": "연구 조직",
+              "options": [
+                {
+                  "value": "yes",
+                  "label": "현재 있음"
+                },
+                {
+                  "value": "planning",
+                  "label": "설치·채용 예정"
+                },
+                {
+                  "value": "no",
+                  "label": "없음"
+                },
+                {
+                  "value": "unknown",
+                  "label": "잘 모르겠어요"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "traps": [
+        "T-20",
+        "T-21"
+      ]
+    },
+    "A6": {
+      "module": "A",
+      "priority": 175,
+      "show_if": {
+        "var": "show_venture"
+      },
+      "ask": "벤처기업 확인을 받았거나 받을 계획이 있나요?",
+      "why": "창업 후 3년 이내이면서 2027년 12월 31일까지 확인받으면 제6조②의 50% 감면을 검토할 수 있으며, 사업장 지역과 대표 나이 조건은 없지만 시행령 제5조④ 기업 요건은 충족해야 합니다. 일반 창업감면과 함께 받을 수 없고, 최저한세(최소한으로 내야 하는 세금)와 과세연도(세금을 계산하는 기간)별 5억원 한도가 적용됩니다.",
+      "fields": [
+        {
+          "name": "venture_status",
+          "type": "enum",
+          "title": "벤처기업 확인 여부",
+          "options": [
+            {
+              "value": "confirmed",
+              "label": "이미 확인받았어요"
+            },
+            {
+              "value": "planning",
+              "label": "확인을 준비 중이에요"
+            },
+            {
+              "value": "no",
+              "label": "계획이 없어요"
+            },
+            {
+              "value": "unknown",
+              "label": "잘 모르겠어요"
+            }
+          ]
+        },
+        {
+          "name": "venture_date",
+          "title": "이미 확인받았다면 확인일을 입력하세요. 그 외에는 비워 두세요.",
+          "type": "date"
+        }
+      ],
+      "validate": [
+        "venture_date"
+      ]
+    },
+    "C1c": {
+      "module": "C",
+      "priority": 151,
+      "show_if": {
+        "var": "has_pg_settlement"
+      },
+      "ask": "해외 결제대행사(Stripe, PayPal 등) 정산금은 어떻게 받나요?",
+      "why": "해외 고객 매출에도 영세율(부가가치세율 0%)을 적용하려면 정해진 방법으로 대금을 받아야 합니다. 국세청은 해외 결제대행사를 거쳐 원화로 받은 사안에 영세율이 적용되지 않는다고 회신했습니다.",
+      "fields": [
+        {
+          "name": "pg_currency",
+          "type": "enum",
+          "title": "정산금을 받는 통화와 계좌",
+          "options": [
+            {
+              "value": "krw",
+              "label": "원화로 바뀐 뒤 국내 원화 계좌로 받아요"
+            },
+            {
+              "value": "fx_account",
+              "label": "외화 그대로 국내 은행 외화예금 계좌로 받아요"
+            },
+            {
+              "value": "fx_sold",
+              "label": "외화로 받은 뒤 은행에서 원화로 바꿔요"
+            },
+            {
+              "value": "held_abroad",
+              "label": "결제대행사 잔액이나 해외 계좌에 둬요"
+            },
+            {
+              "value": "unknown",
+              "label": "잘 모르겠어요"
+            }
+          ]
+        },
+        {
+          "name": "pg_payer",
+          "type": "enum",
+          "title": "결제하는 고객",
+          "options": [
+            {
+              "value": "foreign_business",
+              "label": "해외 기업"
+            },
+            {
+              "value": "foreign_consumer",
+              "label": "카드 등으로 결제하는 해외 개인"
+            },
+            {
+              "value": "mixed",
+              "label": "국내 고객도 포함"
+            },
+            {
+              "value": "unknown",
+              "label": "잘 모르겠어요"
+            }
+          ]
+        }
+      ]
+    },
+    "C2b": {
+      "module": "C",
+      "priority": 176,
+      "show_if": {
+        "var": "has_overseas_individual"
+      },
+      "ask": "해외 개인에게 맡긴 일은 어디에서 했나요? 어떤 결과물을 받나요?",
+      "ask_variants": [
+        {
+          "when": {
+            "eq": [
+              "stage",
+              "pre"
+            ]
+          },
+          "ask": "맡길 예정인 일은 어디에서 하나요? 어떤 결과물을 받을 예정인가요?"
+        }
+      ],
+      "why": "해외 개인에게 주는 돈은 일한 장소와 결과물 권리를 누가 갖는지에 따라 원천징수(지급자가 세금을 미리 떼어 납부하는 것) 여부가 달라집니다. 기존 기술·노하우를 국내에서 쓰는 대가는 사용료로 볼 수 있습니다.",
+      "fields": [
+        {
+          "name": "ovs_place",
+          "type": "enum",
+          "title": "일한 장소",
+          "options": [
+            {
+              "value": "abroad_only",
+              "label": "모든 작업을 해외에서 원격으로 했어요"
+            },
+            {
+              "value": "in_korea",
+              "label": "일부라도 한국에 와서 일했어요"
+            },
+            {
+              "value": "unknown",
+              "label": "잘 모르겠어요"
+            }
+          ]
+        },
+        {
+          "name": "ovs_deliverable",
+          "type": "enum",
+          "title": "결과물과 권리",
+          "options": [
+            {
+              "value": "custom_work",
+              "label": "주문대로 새로 만들고 권리는 제가 가져요"
+            },
+            {
+              "value": "existing_ip",
+              "label": "기존 프로그램·기술·노하우 사용 대가예요"
+            },
+            {
+              "value": "mixed",
+              "label": "둘이 섞였거나 계약서에 권리 조항이 없어요"
+            },
+            {
+              "value": "unknown",
+              "label": "잘 모르겠어요"
+            }
+          ]
+        }
+      ]
+    },
+    "C2c": {
+      "module": "C",
+      "priority": 999,
+      "show_if": {
+        "and": [
+          {
+            "var": "has_overseas_individual"
+          },
+          {
+            "or": [
+              {
+                "in": [
+                  "ovs_place",
+                  [
+                    "abroad_only",
+                    "in_korea"
+                  ]
+                ]
+              },
+              {
+                "in": [
+                  "ovs_deliverable",
+                  [
+                    "existing_ip",
+                    "mixed"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "ask": "상대방이 사는 나라 이름을 적어 주세요.",
+      "why": "거주국과의 조세조약(나라 사이의 세금 협약)에 따라 결과가 달라집니다. 이 도구는 나라별 조약 세율을 계산하지 않고 확인할 항목을 안내합니다.",
+      "fields": [
+        {
+          "name": "ovs_country",
+          "title": "상대방 거주국",
+          "type": "text",
+          "maxLength": 40
+        }
+      ]
+    }
+  },
+  "reask": {
+    "type": "답의 형식이 맞지 않습니다. 같은 질문을 다시 여쭙니다.",
+    "g3_future": "운영 중이라고 답하셨지만 시작일은 오늘 이후입니다. 날짜가 맞는지 살펴봐 주세요. 같은 날짜를 다시 보내시면 그 날짜로 계속합니다.",
+    "g3_old": "시작일을 2000년 이전으로 입력하셨습니다. 날짜를 다시 확인해 주세요. 같은 날짜를 보내시면 입력한 날짜를 사용합니다.",
+    "g3_format": "2026-03-02 또는 2026-03 형식으로 입력해 주세요. 날짜를 모르시면 비워 두셔도 됩니다.",
+    "g4_sigungu": "시·군·구는 어디인가요? 예: 강남구, 성남시. 모르시면 빈칸으로 남겨 주세요.",
+    "g4_not_found": "입력하신 시·군·구를 찾지 못했습니다. 지역명을 다시 살펴봐 주세요. 같은 값을 보내시면 해당 값으로 계속합니다.",
+    "amount_scale": "입력한 금액이 1천억원을 넘습니다. 원 단위로 적었는지 확인해 주세요. 같은 금액을 다시 보내시면 입력값을 그대로 씁니다."
+  },
+  "defaults": {
+    "situation": {
+      "value": "개인·법인 두 경우의 계산 결과",
+      "why": "사업 형태와 단계에 답하지 않으셨습니다."
+    },
+    "origin": {
+      "value": "창업 제외 사유 네 가지 모두 「모름」으로 반영",
+      "why": "사업을 시작한 방식에 따라 창업으로 보지 않을 수 있습니다(제6조⑩)."
+    },
+    "takeover_type": {
+      "value": "사업 승계 여부는 「모름」으로 반영",
+      "why": "사업을 넘겨받았는지 판단하려면 자산 인수 비율과 임직원 분리 창업 요건을 따져 봐야 합니다."
+    },
+    "takeover_spinoff": {
+      "value": "사업 승계 여부 「모름」, 요건 충족 여부는 미판정",
+      "why": "회사 사업을 분리해 나온 임직원의 창업은 조세특례제한법 시행령 제5조제21항의 요건을 충족해야 창업으로 봅니다."
+    },
+    "takeover_le30": {
+      "value": "자산 인수 30% 이하 예외 요건 충족을 가정",
+      "why": "사업용자산에 포함되는 자산과 인수 비율 계산이 맞는지 확인해야 합니다(조세특례제한법 시행령 제5조제20항)."
+    },
+    "start_date_pre": {
+      "value": "창업 예정일은 오늘로 가정",
+      "why": "시작일에 따라 적용할 비율표와 감면기간이 달라집니다."
+    },
+    "start_date_run": {
+      "value": "시작일은 올해 1월 1일로 설정",
+      "why": "적용 비율표와 감면기간을 정하려면 시작일이 필요합니다."
+    },
+    "start_month": {
+      "value": "입력한 달의 1일을 적용",
+      "why": "시작일을 월까지만 입력하셨습니다."
+    },
+    "sido": {
+      "value": "과밀억제권역(서울 중구)을 기준으로 결론 표시. 수도권 그 밖(경기 화성시)과 수도권 외(부산 중구) 결과도 함께 제공",
+      "why": "과밀억제권역은 인구·산업의 집중을 억제하는 지역을 말합니다. 사업장 위치에 따라 감면율이 크게 달라집니다."
+    },
+    "sigungu": {
+      "value": "시·군·구 정보 없이 판정",
+      "why": "과밀억제권역 여부는 시·군·구 단위로 정해집니다."
+    },
+    "revenue": {
+      "value": "답변한 외주·연구 항목만 점검. 매출 유형은 「확인 필요」로 표시",
+      "why": "매출 유형을 알 수 없어 매출 관련 점검은 보류했습니다. 외주·연구 항목은 매출 유형과 별개로 점검합니다."
+    },
+    "age": {
+      "value": "나이 미응답으로 비청년 기준 적용",
+      "why": "대표 나이에 따라 청년 감면율을 적용받을 수 있습니다."
+    },
+    "military_months": {
+      "value": "0개월",
+      "why": "나이에서 병역 기간을 빼면 청년 요건에 해당할 수 있습니다."
+    },
+    "industry": {
+      "value": "목록에 없는 업종으로 처리",
+      "why": "감면 대상 업종인지 판정하지 못했습니다."
+    },
+    "largest_shareholder": {
+      "value": "최대주주 여부 「모름」, 청년·비청년 결과 병기",
+      "why": "법인이 청년창업으로 인정받으려면 대표가 최대주주여야 합니다."
+    },
+    "co_business": {
+      "value": "동업 여부는 「모름」으로 처리",
+      "why": "동업이면 이익과 손실을 나누는 비율인 손익분배비율이 가장 큰 사람을 대표자로 봅니다."
+    },
+    "decline_area": {
+      "value": "인구감소지역 여부 「모름」, 두 경우의 결과 제공",
+      "why": "도구에 인구감소지역 목록이 없습니다."
+    },
+    "dong": {
+      "value": "동을 모르는 상태로 판정",
+      "why": "남양주시와 인천 서구는 동에 따라 과밀억제권역 여부가 갈립니다."
+    },
+    "revenue_y": {
+      "value": "그 해 수입금액이 1억4백만원 이하라는 조건으로 비율 표시",
+      "why": "청년이 아니면 그 해 수입금액을 기준으로 매년 감면 여부를 판단합니다."
+    },
+    "current_reduction_rate": {
+      "value": "감면율 0%·50% 각각 계산",
+      "why": "현재 적용받는 감면에 따라 비교 결과가 달라집니다."
+    },
+    "annual_profit": {
+      "value": "금액 비교는 생략. 개인·법인 세부담이 같아지는 손익분기 순이익만 산출",
+      "why": "순이익에 답하지 않으셨습니다."
+    },
+    "ceo_salary": {
+      "value": "대표 급여 3,000만원·4,000만원·6,000만원별 계산",
+      "why": "대표 급여가 얼마인지에 따라 비교 결과가 달라집니다."
+    },
+    "dependents": {
+      "value": "1명(본인)",
+      "why": "세금을 계산할 때 기본으로 공제하는 인원인 기본공제 인원에 따라 세액이 달라집니다."
+    },
+    "corp_extra_cost": {
+      "value": "운영비 0원·600만원 각각 비교",
+      "why": "운영비는 개인·법인 세부담이 같아지는 손익분기에 큰 영향을 줍니다."
+    },
+    "retained_plan": {
+      "value": "전부 배당하는 경우를 기준으로 계산. 법인에 남겨 두는 경우도 함께 표시",
+      "why": "남은 이익을 배당하면 추가로 과세됩니다."
+    },
+    "b2b_collection": {
+      "value": "대금 받는 방식을 모르는 상태로 판정",
+      "why": "대금을 받는 방식에 따라 부가가치세율 0%인 영세율을 적용할 수 있는지가 갈립니다."
+    },
+    "customer_kr_pe": {
+      "value": "「모름」",
+      "why": "고객사에 한국 사업장이 있는지에 따라 요건이 달라집니다."
+    },
+    "service_category": {
+      "value": "목록에 없는 용역으로 처리",
+      "why": "영세율을 적용할 수 있는 용역은 시행령에 열거되어 있습니다."
+    },
+    "outsource": {
+      "value": "외주 정보 없이 판정",
+      "why": "프리랜서에게 대가를 지급하면 세금을 미리 떼어 납부하는 원천징수 의무가 생길 수 있습니다."
+    },
+    "withholding_done": {
+      "value": "원천징수 처리 여부를 확인할 일에 포함",
+      "why": "프리랜서 대가에서 세금 3%를 미리 떼는 원천징수와 신고·납부 여부를 묻지 못했습니다. 실제 처리 여부부터 확인해야 합니다."
+    },
+    "rnd": {
+      "value": "「없음」으로 반영, 체크리스트에서 제외",
+      "why": "연구 조직이 있으면 연구·인력개발비 세액공제의 요건과 신청 절차를 확인하셔야 합니다. 세액공제는 낼 세금에서 일정액을 빼는 제도입니다."
+    },
+    "stock_option": {
+      "value": "「없음」으로 반영, 체크리스트에는 미포함",
+      "why": "주식을 살 수 있는 권리인 스톡옵션을 주면 벤처기업 여부에 따라 비과세가 달라집니다."
+    },
+    "dilution_risk": {
+      "value": "대표 지분 비율이 줄어들 가능성을 가정해 주의사항 표시",
+      "why": "감면기간 중 대표가 최대주주가 아니게 되면 남은 기간의 감면율이 낮아집니다."
+    },
+    "venture_status": {
+      "value": "벤처기업 확인 여부를 모르는 상태로 판정",
+      "why": "벤처기업 확인을 받으면 창업감면과 별도로 벤처확인 감면(제6조②)을 검토할 수 있습니다."
+    },
+    "pg_settlement": {
+      "value": "정산 통화와 지급 주체를 모르는 상태로 판정",
+      "why": "해외 결제대행사 정산금을 원화로 받는지 외화로 받는지, 누가 지급하는지에 따라 영세율(부가가치세 세율 0%) 적용이 갈립니다."
+    },
+    "ovs_work": {
+      "value": "작업 장소와 결과물 권리를 모르는 상태로 판정",
+      "why": "해외 개인이 어디에서 일했는지, 결과물 권리를 누가 갖는지에 따라 원천징수 여부가 달라집니다."
+    },
+    "ovs_country": {
+      "value": "상대방 거주국은 확인이 필요한 상태",
+      "why": "조세조약(나라 사이의 과세 약속)은 상대방이 사는 나라마다 다릅니다."
+    }
+  },
+  "check_methods": {
+    "industry_code": "사업자등록증에서 업종코드 찾기",
+    "decline_list": "행정안전부 인구감소지역 고시 조회",
+    "contract": "계약서와 입금 내역 대조",
+    "expert": "전문가에게 확인 요청",
+    "venture": "벤처기업확인서와 확인일 대조",
+    "separate_books": "장부에서 업종별 매출·비용을 나눠 적는지 확인"
+  },
+  "traps": {
+    "T-01": {
+      "priority": 1,
+      "title": "개인사업을 법인으로 전환하면 법인은 창업감면을 새로 받지 못합니다",
+      "text": "하던 개인사업을 법인으로 전환해 세운 법인은 창업으로 보지 않습니다. 창업감면은 창업에 따른 세금 감면을 뜻합니다.\n\n개인사업의 남은 감면기간이 법인으로 이어지는지는 이 도구가 확인하지 않았습니다.",
+      "basis": "조특법 제6조⑩2호"
+    },
+    "T-02": {
+      "priority": 2,
+      "title": "사업·자산 승계, 재개업, 확장은 창업에서 제외됩니다",
+      "text": "{hits}\n\n사들인 사업용자산이 전체의 100분의 30 이하이면 창업으로 봅니다. 회사 사업을 분리해 나온 임직원의 창업에는 별도 요건이 있습니다.",
+      "basis": "조세특례제한법 제6조제10항제1호~제4호, 조세특례제한법 시행령 제5조제20항·제21항"
+    },
+    "T-03": {
+      "priority": 13,
+      "title": "과밀억제권역의 비청년 창업에는 기본 감면율이 없습니다",
+      "text": "2026년 이후 과밀억제권역에서 창업한 청년이 아닌 대표에게는 기본 감면율이 없습니다. 그 해 수입금액이 1억4백만원 이하일 때만 50%를 적용합니다.",
+      "text_pre2026": "2025년 이전 과밀억제권역에서 창업한 청년이 아닌 대표에게는 기본 감면율이 없습니다. 그 해 수입금액이 1억4백만원 이하일 때만 50%를 적용합니다.",
+      "basis": "제6조①1호, ⑥"
+    },
+    "T-04": {
+      "priority": 6,
+      "title": "법인의 청년창업은 대표의 최대주주 여부로 판단합니다",
+      "text": "법인은 대표가 최대주주여야 청년창업으로 인정받습니다.",
+      "text_unknown": "법인은 대표가 최대주주여야 청년창업으로 인정받습니다. 최대주주 여부에 「잘 모르겠어요」로 답하셔서 ②에 청년·비청년 결과를 함께 적었습니다.",
+      "basis": "시행령 제5조①2호나목"
+    },
+    "T-05": {
+      "priority": 15,
+      "title": "감면기간 중 대표 지분이 줄면 남은 기간의 감면율이 낮아집니다",
+      "match": "최대주주 요건을 잃거나",
+      "basis": "시행령 제5조②"
+    },
+    "T-06": {
+      "priority": 7,
+      "title": "수입금액 기준은 1억4백만원입니다",
+      "text": "그 해 수입금액을 기준으로 매년 감면율을 다시 판단합니다. {gaps}",
+      "basis": "제6조⑥"
+    },
+    "T-07": {
+      "priority": 17,
+      "title": "첫해가 1년 미만이면 수입금액을 1년으로 환산합니다",
+      "text": "법인의 첫 사업연도가 1년 미만이면 수입금액을 1년으로 환산해 판단합니다. 원문에 환산 방법이 없어 일수와 월수로 계산한 결과가 다르면 「확인 필요」로 표시합니다.",
+      "text_individual": "이 도구는 개인의 첫해 수입금액을 1년으로 환산하지 않았습니다. 첫해가 1년 미만일 때 환산이 필요한지는 확인이 필요합니다.",
+      "basis": "제6조⑥"
+    },
+    "T-08": {
+      "priority": 18,
+      "title": "사업장 위치에 따라 감면율이 달라집니다",
+      "text": "다른 조건은 같게 두고 지역만 바꿔 계산한 결과입니다.\n\n{table}\n\n사업자등록에는 실제 사업장 주소를 사용하세요.",
+      "basis": "제6조①, 수도권정비계획법 시행령 별표1"
+    },
+    "T-09": {
+      "priority": 19,
+      "title": "감면율이 낮은 지역으로 이전하거나 지점을 두면 남은 기간은 그 지역 기준을 적용합니다",
+      "match": "비율이 더 낮은 지역으로",
+      "basis": "시행령 제5조"
+    },
+    "T-10": {
+      "priority": 20,
+      "title": "해외 결제대행사 정산은 영세율 수령 요건을 살펴야 합니다",
+      "item": "V-4",
+      "basis": "부가가치세법 시행령 제33조②1호"
+    },
+    "T-11": {
+      "priority": 21,
+      "title": "해외 고객사에 국내사업장이 있는지 알아보세요",
+      "item": "V-3a",
+      "item_fallback": "V-3",
+      "basis": "부가가치세법 시행령 제33조②2호"
+    },
+    "T-12": {
+      "priority": 22,
+      "title": "개발자 본인이 앱마켓 매출의 부가가치세를 신고해야 합니다",
+      "items": [
+        "V-1",
+        "V-2"
+      ],
+      "basis": "부가가치세법 제53조의2, 제24조, 시행령 제33조②"
+    },
+    "T-13": {
+      "priority": 23,
+      "title": "사업자등록 업종코드와 감면 대상 업종은 다를 수 있습니다",
+      "basis": "제6조③"
+    },
+    "T-14": {
+      "priority": 24,
+      "title": "법인 운영비를 제외하면 손익분기 계산이 달라집니다",
+      "text": "운영비를 반영하는지에 따라 손익분기가 크게 달라집니다. {compare}",
+      "basis": "개인·법인 비교 계산"
+    },
+    "T-15": {
+      "priority": 25,
+      "title": "대표 급여가 0이면 생활비 인출 방식에 따른 별도 과세 문제가 있습니다",
+      "match": "대표 급여가 0이면",
+      "basis": "개인·법인 비교 계산"
+    },
+    "T-16": {
+      "priority": 26,
+      "title": "남은 이익을 배당하면 추가로 과세됩니다",
+      "text": "{compare}",
+      "basis": "소득세법 제129조①2호나목"
+    },
+    "T-17": {
+      "priority": 27,
+      "title": "해외 개인·국내 법인 외주를 구분하세요",
+      "title_overseas": "해외 개인에게 맡긴 외주",
+      "title_kr_corp": "국내 법인에 맡긴 외주",
+      "items": [
+        "W-2",
+        "W-3"
+      ],
+      "basis": "체크리스트 항목 근거"
+    },
+    "T-18": {
+      "priority": 28,
+      "title": "사업자등록 신청 기한을 지키세요",
+      "text": "사업을 시작한 날부터 20일 안에 사업자등록을 신청해야 합니다.",
+      "basis": "부가가치세법 제8조①"
+    },
+    "T-18a": {
+      "priority": 3,
+      "title": "프리랜서 외주비의 원천징수를 점검하세요",
+      "item": "W-1",
+      "suffix": "원천징수한 세금은 대가를 지급한 달의 다음 달 10일까지 내야 합니다. 요건을 갖춰 승인을 받으면 반기별로 낼 수 있습니다.",
+      "basis": "소득세법 제127조①3호, 제128조, 제129조①3호"
+    },
+    "T-19": {
+      "priority": 29,
+      "title": "창업감면 적용 기한은 2027-12-31입니다",
+      "text": "이 감면은 2027년 12월 31일까지 창업한 경우에만 적용됩니다.",
+      "basis": "제6조①"
+    },
+    "T-20": {
+      "priority": 30,
+      "title": "연구개발(R&D) 공제와 창업감면을 같은 해에 받는다면 적용 사항을 살펴보세요",
+      "text": "중소기업의 연구·인력개발비 세액공제는 개인·법인 모두 최소한 내야 하는 세금인 최저한세 대상에서 빠집니다.\n\n창업감면과 함께 받을 때의 실제 적용 해석과 구분경리는 확인이 필요합니다. 구분경리는 해당 항목을 나누어 회계 처리하는 것을 말합니다.",
+      "basis": "조특법 제127조④⑩, 제132조①3호·②3호"
+    },
+    "T-21": {
+      "priority": 31,
+      "title": "스톡옵션 비과세는 벤처기업으로 한정됩니다",
+      "item": "S-1",
+      "basis": "제16조의2"
+    },
+    "T-22": {
+      "priority": 5,
+      "title": "법인은 감면율이 30%를 넘어도 최저한세로 실제 감면이 줄어듭니다",
+      "match": "법인세율 10%와 최저한세율 7%",
+      "text": "법인 과세표준 2억원 이하 구간에는 법인세율 10%와 최저한세율 7%를 적용합니다. 과세표준은 세율을 적용하는 기준 금액입니다.\n\n두 세율의 차이 때문에 감면율이 30%를 넘어도 실제 감면액은 산출세액의 30%까지입니다(100% 감면 제외). 산출세액은 과세표준에 세율을 적용해 계산한 세금입니다.",
+      "basis": "제132조①, 법인세법 제55조①"
+    },
+    "T-23": {
+      "priority": 4,
+      "title": "창업감면을 받으려면 신청해야 합니다",
+      "text": "과세표준신고와 함께 세액감면신청서를 내야 합니다.",
+      "basis": "제6조⑫"
+    },
+    "T-24": {
+      "priority": 26,
+      "title": "벤처기업 확인은 감면 기한 안에 받으세요",
+      "text": "벤처기업 확인은 창업 후 3년 이내이면서 2027년 12월 31일까지 받아야 합니다. 이 경우 확인 기한은 {deadline}입니다.",
+      "basis": "조특법 제6조②"
+    },
+    "T-25": {
+      "priority": 27,
+      "title": "벤처확인 감면과 일반 창업감면은 함께 받을 수 없습니다",
+      "text": "일반 창업감면(제6조①)을 적용받으면 벤처확인 감면은 제외됩니다. 벤처확인 감면을 적용받으면 소규모 특례(제6조⑥)는 제외됩니다.\n\n벤처확인 감면 50%는 최저한세 대상이며, 감면세액 합계는 과세연도마다 5억원을 넘지 못합니다.",
+      "basis": "제6조②단서·⑥단서·⑬, 제132조①4호·②4호"
+    },
+    "T-26": {
+      "priority": 28,
+      "title": "벤처기업 확인 취소일과 만료일에 따라 감면이 중단됩니다",
+      "text": "벤처기업 확인이 취소되면 취소일이 속하는 과세연도부터 감면을 받지 못합니다. 유효기간이 끝나면 만료일이 속하는 과세연도부터 감면이 중단되지만, 과세연도 종료일 현재 다시 확인받았다면 예외입니다.",
+      "basis": "제6조②1·2호, 법인세과-16"
+    },
+    "T-27": {
+      "priority": 29,
+      "title": "앱마켓 매출의 신고 시기는 정산일을 기준으로 잡으세요",
+      "text": "앱마켓 판매의 공급시기(세법상 매출이 발생한 때)를 정산일처럼 공급가액이 확정되는 때로 본 회신(서면-2016-부가-3071[부가가치세과-2724])이 있습니다. 결제일과 정산일이 다른 달이면 신고 기간이 달라질 수 있습니다.",
+      "basis": "서면-2016-부가-3071[부가가치세과-2724]"
+    },
+    "T-28": {
+      "priority": 6,
+      "title": "지급자는 조약 혜택을 적용하기 전에 서류를 받아야 합니다",
+      "text": "조세조약상 면제나 낮은 세율을 적용하려면 지급자가 상대방에게 신청서와 거주자 증명 서류를 받아야 합니다. 서류를 받지 못하면 법정 세율로 원천징수합니다.\n\n제한세율(조약에서 정한 세율 상한) 신청서는 지급한 해의 다음 해 2월 말일까지 세무서에 내야 합니다.",
+      "basis": "소득세법 제156조의2①③, 제156조의6①③④"
+    }
+  },
+  "actions": {
+    "ACT-WITHHOLDING-FIX": {
+      "topic": "devtax",
+      "rank": 1,
+      "text": "프리랜서에게 지급한 대가에서 3%를 떼지 않았거나 신고하지 않은 건을 정리한 뒤 신고·납부하세요.",
+      "deadline": "원천징수한 세금은 대가를 지급한 달의 다음 달 10일까지"
+    },
+    "ACT-WITHHOLDING-CHECK": {
+      "topic": "devtax",
+      "rank": 1,
+      "text": "프리랜서에게 지급한 대가에서 세금 3%를 떼고 신고·납부했는지 살펴보세요.",
+      "deadline": "원천징수한 세금의 신고·납부 기한: 대가를 지급한 달의 다음 달 10일까지"
+    },
+    "ACT-LOCATION": {
+      "topic": "reduction",
+      "rank": 2,
+      "text": "사업자등록 전에 사업장 위치를 정하세요. ④에서 지역별 감면율을 비교할 수 있습니다.",
+      "deadline": "사업자등록 전"
+    },
+    "ACT-FORM": {
+      "topic": "conversion",
+      "rank": 2,
+      "text": "개인과 법인 중 사업 형태를 정하기 전에 ②의 비교표와 ⑤의 가정을 읽어 보세요.",
+      "deadline": "사업자등록·설립 전"
+    },
+    "ACT-EQUITY": {
+      "topic": "reduction",
+      "rank": 2,
+      "text": "투자 계약이나 지분 정리 전에는 대표 지분이 줄었을 때 감면율이 어떻게 바뀌는지 살펴보세요.",
+      "deadline": "투자 계약 전"
+    },
+    "ACT-CONVERSION": {
+      "topic": "conversion",
+      "rank": 2,
+      "text": "법인 전환 시점을 정하기 전에 개인사업의 남은 감면기간과 전환 뒤 세부담을 비교하세요.",
+      "deadline": "법인 설립 전"
+    },
+    "ACT-REGISTER": {
+      "topic": "common",
+      "rank": 3,
+      "text": "사업자등록을 신청하세요.",
+      "deadline": "사업을 시작한 날부터 20일 안"
+    },
+    "ACT-REDUCTION-FILE": {
+      "topic": "reduction",
+      "rank": 3,
+      "text": "창업감면을 받으려면 세액감면신청서를 제출하세요.",
+      "deadline": "과세표준신고와 함께",
+      "text_conditional": "창업감면은 그 해 수입금액이 {limit}원 이하인 해에만 적용됩니다. 감면을 받는 해에는 세액감면신청서를 제출하세요."
+    },
+    "ACT-RND-FILE": {
+      "topic": "devtax",
+      "rank": 3,
+      "text": "연구·인력개발비 세액공제를 받으려면 연구소·전담부서 요건을 확인한 뒤 세액공제신청서를 내세요.",
+      "deadline": ""
+    },
+    "ACT-APPSTORE-CHECK": {
+      "topic": "devtax",
+      "rank": 4,
+      "text": "앱마켓에서 국가별 정산 내역을 내려받으세요. 국내 이용자분과 해외 이용자분을 나눠 정산일 기준으로 해당 신고 기간에 반영하세요.",
+      "deadline": ""
+    },
+    "ACT-OVERSEAS-OUTSOURCE": {
+      "topic": "devtax",
+      "rank": 4,
+      "text": "해외 개인에게 외주 대금을 지급하기 전에 다음 자료를 갖추세요.\n\n- 계약서: 작업 장소, 결과물 저작권 귀속, 기존 기술·노하우 사용 여부\n- 거주지국의 거주자 증명 서류\n- 한국에서 일한 기간 기록과 지급 내역\n\n조약을 적용하려면 지급 전에 상대방에게 비과세·면제신청서 또는 제한세율 적용신청서를 받으세요.",
+      "deadline": ""
+    },
+    "ACT-FX-EVIDENCE": {
+      "topic": "devtax",
+      "rank": 4,
+      "text": "해외 기업에서 받은 대금이 외국환은행에 원화로 입금된 내역을 모아 두세요.",
+      "deadline": ""
+    },
+    "ACT-PG-CHECK": {
+      "topic": "devtax",
+      "rank": 4,
+      "text": "해외 결제대행사 정산 대금은 영세율 수령 요건에 맞는지 검토하세요.",
+      "deadline": ""
+    },
+    "ACT-DOMESTIC-INVOICE": {
+      "topic": "devtax",
+      "rank": 4,
+      "text": "국내 기업 매출이 세금계산서 발급과 부가가치세 신고 대상인지 알아보세요.",
+      "deadline": ""
+    },
+    "ACT-VENTURE": {
+      "topic": "reduction",
+      "rank": 3,
+      "text": "벤처기업 확인을 받을 수 있는지와 {deadline} 전에 확인일이 잡히는지를 살펴보세요. 확인을 받으면 과세표준신고 때 세액감면신청서를 내야 합니다(제6조⑫).",
+      "deadline": "{deadline}"
+    },
+    "ACT-FIRST-FILING-IND": {
+      "topic": "common",
+      "rank": 2,
+      "text": "{vat_label}(과세기간 {S}~{E}) 기한은 {vat}입니다.\n{simple}\n첫 종합소득세는 {year}년 5월 1일부터 {income}까지 신고하세요.\n\n일반과세 기준 기한을 함께 안내했습니다. {registration} 공휴일·대체공휴일·노동절은 계산하지 않았으니 달력으로 확인해 주세요(부가가치세법 제5조제1항·제2항, 제49조제1항, 소득세법 제70조제1항·제4항, 국세기본법 제5조제1항).",
+      "deadline": "{vat}"
+    },
+    "ACT-FIRST-FILING-CORP": {
+      "topic": "common",
+      "rank": 2,
+      "text": "{vat_label}(과세기간 {S}~{E}) 기한은 {vat}입니다.{pre} 첫 사업연도를 {fy_end}에 끝낸다고 보면 법인세 신고 기한은 {corp}입니다.\n{fiscal}\n{registration}\n\n공휴일·대체공휴일·노동절은 계산하지 않았으니 달력으로 확인해 주세요(부가가치세법 제5조제1항·제2항, 제48조제1항·제3항, 제49조제1항, 법인세법 제60조제1항·제3항·제5항, 국세기본법 제5조제1항).",
+      "pre": "그 전에 예정신고(기간 {S}~{P}) 기한은 {pvat}입니다.",
+      "deadline": "{vat}"
+    }
+  },
+  "midpoint": {
+    "head": "지금까지의 답변을 정리했습니다.",
+    "tail": "남은 질문은 최대 {remaining}개입니다. 이어서 살펴볼 내용은 {modules}입니다.",
+    "fix": "답을 바꾸려면 「{n}번 고칠게요」라고 말씀해 주세요.",
+    "lines": {
+      "G1": "사업 형태와 단계",
+      "G2": "시작 방식",
+      "G3": "시작일(예정일)",
+      "G4": "사업장",
+      "G5": "매출 구조",
+      "A1": "대표 나이"
+    },
+    "converted_origin": "개인사업을 법인으로 전환",
+    "signals": {
+      "a_excluded": "사업을 시작한 방식이 법에서 창업으로 보지 않는 경우에 해당할 수 있습니다. 다른 항목을 중심으로 살펴보겠습니다.",
+      "after_deadline": "창업 예정일이 창업감면 적용 기한을 지났습니다. 감면 대신 다른 항목을 살펴보겠습니다.",
+      "overcrowded": "사업장이 과밀억제권역에 있어 대표 나이가 감면 여부에 큰 영향을 줍니다. 다음은 나이 질문입니다.",
+      "region_review": "사업장 위치는 경계 자료가 없어 「확인 필요」로 남깁니다. 경우별 결과도 함께 보여 드리겠습니다.",
+      "overseas": "해외 매출이 있으므로 뒤에서 대금 수령 방식을 묻겠습니다.",
+      "default": "지금까지 결론에 영향을 줄 수 있는 사실을 확인했습니다. 이어서 나이와 업종을 묻겠습니다.",
+      "default_industry": "지금까지 결론에 영향을 줄 수 있는 사실을 확인했습니다. 다음은 업종 질문입니다."
+    }
+  },
+  "report": {
+    "consult_line": "이 진단서는 답변을 바탕으로 한 1차 결과입니다. 위 항목은 계약서, 입금 내역, 등기 서류를 직접 보고 판단해야 합니다.\n\n이 진단서를 공인회계사 임지훈에게 보내 상담을 신청하실 수 있습니다. 신청하려면 「상담 신청」이라고 말씀해 주세요.",
+    "consult_agent_note": "이용자가 「상담 신청」처럼 명시적으로 요청한 경우에만 request_interview_consult를 이 state로 호출하세요.\n\n도구가 반환한 개인정보 안내를 그대로 보여 주세요. 두 동의는 이용자에게 각각 직접 받아야 합니다. 이용자 대신 동의하거나 체크하지 마세요.",
+    "high_income_note": "순이익이 1억원 이상이면 비교 결과를 그대로 쓰기 어렵습니다. 이 계산에는 사회보험료 상·하한을 반영하지 않아 법인이 유리한 정도가 실제보다 크게 보일 수 있습니다.",
+    "max_traps": 6,
+    "max_actions": 5,
+    "confirm_top_max": 3,
+    "confirm_priority": {
+      "_note": "⑤ 본문 「직접 확인하실 것」 순서: 결론을 바꾸는 사실 > 기한이 걸린 일 > 나머지(페르소나 시험 26개 보고서 「확인 필요 항목이 너무 많다」 반영)",
+      "decisive_kinds": [
+        "대화 중 말씀하신 값",
+        "잘 모르겠어요"
+      ],
+      "decisive_match": "업종|구분경리|결제대행|창업으로 보지|사업·자산|최대주주",
+      "deadline_match": "원천징수|기한|신고·납부|벤처"
+    },
+    "confirm_rest_line": "나머지 확인 항목 {n}개는 아래에 주제별로 모았습니다.",
+    "confirm_appendix_title": "부록: 나머지 확인 항목 {n}개(주제별)",
+    "confirm_group_line": "{name}: {count}개(예: {examples})",
+    "confirm_groups": [
+      {
+        "name": "창업감면 요건",
+        "tools": [
+          "check_startup_tax_reduction"
+        ],
+        "match": "창업|감면|업종|중소기업|벤처|인구감소|과밀|청년|조특법|구분경리|최저한세"
+      },
+      {
+        "name": "매출·부가가치세",
+        "match": "부가가치세|영세율|세금계산서|결제대행|앱마켓|앱스토어|매출|외화|신용카드|과세·면세"
+      },
+      {
+        "name": "외주·원천징수",
+        "match": "원천징수|외주|프리랜서|해외 개인|사용료|조세조약|거주자|지방소득세"
+      },
+      {
+        "name": "개인·법인 비교 가정",
+        "tools": [
+          "simulate_corp_conversion"
+        ],
+        "match": "법인전환|대표 급여|배당|운영비|사회보험|비교"
+      },
+      {
+        "name": "기타",
+        "match": ""
+      }
+    ],
+    "confirm_group_first": "외주·원천징수",
+    "confirm_agent_note": "⑤ 본문에는 직접 확인할 항목만 두고 나머지는 부록에 주제별 개수로 묶었습니다. 이용자가 확인 항목 전체를 보고 싶어 하면 report.assumptions_expert의 항목을 보여 주세요.",
+    "confirm_count_line_all": "확인이 필요한 {total}개 항목을 위 표에 모두 적었습니다.",
+    "premise_with_revenue": "선택하신 업종이 감면 대상이고 다른 창업감면 요건도 충족하며 입력한 연도별 수입금액이 실제와 같다면,",
+    "premise_no_revenue": "선택하신 업종이 감면 대상이고 다른 창업감면 요건도 충족한다면,",
+    "industry_first": "선택하신 업종이 창업중소기업 세액감면 대상인지 먼저 확인하시고, 대상 업종이면 ②의 계산 결과에서 감면율을 보세요.",
+    "consult_about": [
+      "공인회계사 임지훈이 상담과 장부 검토를 직접 맡습니다. 담당자는 바뀌지 않습니다.",
+      "맡는 일: 창업·법인설립·법인전환 자문, 기장(장부 작성과 세금 신고), 기업가치평가·재무실사·M&A(인수·합병) 세무자문",
+      "전국 어디서나 화상·전화로 상담할 수 있습니다. 서울·수도권은 찾아가거나 사무실에서 만나 상담합니다. 그 밖의 지역은 화상 상담 뒤 필요하면 방문을 조율합니다."
+    ],
+    "consult_continuity": {
+      "situations": [
+        "pre_corp",
+        "pre_undecided",
+        "run_ind",
+        "ind_to_corp"
+      ],
+      "line": "법인 설립·전환 자문부터 이후 법인 기장까지 같은 회계사가 이어서 맡습니다."
+    },
+    "consult_first_month": {
+      "intro": "기장을 맡기시면 첫 달에 장부와 증빙을 살펴 아래 항목을 확인합니다.",
+      "max": 3,
+      "items": [
+        {
+          "title": "원천징수 처리 여부",
+          "actions": [
+            "ACT-WITHHOLDING-FIX",
+            "ACT-WITHHOLDING-CHECK"
+          ],
+          "assumptions": [
+            "원천징수 신고·납부("
+          ]
+        },
+        {
+          "title": "해외 결제대행사 정산 통화",
+          "actions": [
+            "ACT-PG-CHECK"
+          ],
+          "assumptions": [
+            "해외 결제대행사 정산 방식("
+          ]
+        },
+        {
+          "title": "해외 외주 계약·작업 장소",
+          "actions": [
+            "ACT-OVERSEAS-OUTSOURCE"
+          ],
+          "assumptions": [
+            "해외 개인 외주의 작업 장소와 결과물 권리("
+          ]
+        },
+        {
+          "title": "해외 대금 입금 내역",
+          "actions": [
+            "ACT-FX-EVIDENCE"
+          ],
+          "assumptions": [
+            "해외 대금 받는 방식("
+          ]
+        },
+        {
+          "title": "앱마켓 국가별 정산 내역",
+          "actions": [
+            "ACT-APPSTORE-CHECK"
+          ],
+          "assumptions": []
+        },
+        {
+          "title": "국내 매출 세금계산서 발급 내역",
+          "actions": [
+            "ACT-DOMESTIC-INVOICE"
+          ],
+          "assumptions": []
+        },
+        {
+          "title": "사업자등록 업종코드",
+          "actions": [],
+          "assumptions": [
+            "업종 선택과 사업자등록 업종코드"
+          ]
+        }
+      ]
+    },
+    "consult_fees": {
+      "head": "요금 구간(요금표 기준일 {as_of})",
+      "monthly": "지금 계약하시면 월 기장료는 직전 사업연도 매출로 정합니다(개인 월 {individual}부터 / 법인 월 {corporation}부터, 부가가치세 별도)",
+      "monthly_first": "월 기장료(창업 첫해, 가장 낮은 구간 적용): {amount}, 부가가치세 별도. 이듬해 1월에 직전 연도 실적으로 다시 정합니다.",
+      "settlement": "결산·세무조정료(연 1회): 예상 {amount}원. 해당 사업연도 확정 매출로 정하며 계약 전에 산식과 예상 금액을 안내합니다.",
+      "settlement_no_revenue_corporation": "결산·세무조정료(연 1회): 매출이 없고 총비용이 {cost_max} 이하이면 {amount}. 해당 사업연도 확정 매출로 정합니다. 계약 전에 산식과 예상 금액을 받아보실 수 있습니다.",
+      "settlement_no_revenue_individual": "결산·세무조정료(연 1회): 매출이 없으면 {amount}. 해당 사업연도 확정 매출을 기준으로 정하고, 계약 전 안내에 산식과 예상 금액을 담습니다.",
+      "settlement_separate": "결산·세무조정료(연 1회): 매출 {limit} 초과 법인은 따로 산정합니다. 산식과 예상 금액은 계약 전에 안내해 드립니다.",
+      "starting_from": "개인 월 {individual}부터 / 법인 월 {corporation}부터(부가가치세 별도)",
+      "dashboard": "재무 대시보드는 선택 사항이며 월 {amount}이 추가됩니다.",
+      "pricing": "직원 수·사업장 추가 등 가산 항목과 전체 요금: {url}",
+      "pricing_url": "https://insight.byndtax.com/pricing",
+      "asset_note": "자산총액이 매출액보다 훨씬 큰 법인(지주회사 등)은 요금을 따로 협의합니다.",
+      "consult_body": "[요금 구간] {line}",
+      "scope": "기장료에는 연중 장부 관리와 부가가치세 신고 관리가 포함되고, 법인은 결산 관리도 포함됩니다. 직원 5인까지 원천세·4대보험·급여 업무를 맡습니다.",
+      "next_year": "올해 매출 {revenue}원이 확정되면 내년 1월부터 월 기장료는 {amount}원 구간입니다(결산 전 잠정)",
+      "conversion_fee": "법인전환 자문료는 사안별로 사전 협의합니다.",
+      "conversion_situations": [
+        "run_ind",
+        "ind_to_corp"
+      ],
+      "filing_only": {
+        "line": "경우에 따라 기장 없이 신고만 맡기실 수도 있습니다. 상담 때 안내해 드립니다.",
+        "revenue_max": 100000000
+      }
+    },
+    "consult_demo": {
+      "line": "재무 대시보드 화면 예시(가상 데모 회사, 실제 고객 데이터 아님): {url}",
+      "url": "https://dashboard.byndtax.com/?demo=1",
+      "image_file": "assets/cap_home_261027.jpg",
+      "image_mime": "image/jpeg",
+      "image_caption": "아래는 가상 데모 회사의 재무 대시보드 화면입니다(실제 고객 데이터 아님). 이미지가 보이지 않으면 데모 주소를 열어 보세요: {url}"
+    },
+    "consult_transfer": {
+      "situations": [
+        "run_ind",
+        "run_ind_stay",
+        "run_corp",
+        "ind_to_corp"
+      ],
+      "line": "지금 세무대리인이 있으면 자료 이관과 이월 정리를 맡습니다(보통 1~2주). 옮기는 절차: {url}",
+      "url": "https://insight.byndtax.com/start"
+    },
+    "consult_career": "삼일PwC 외부감사, 삼정KPMG M&A 자문을 거친 13년차 공인회계사입니다.",
+    "consult_registration": {
+      "situations": [
+        "pre_corp",
+        "ind_to_corp"
+      ],
+      "line": "법인 설립 등기 신청은 법무사 업무라 직접 대행하지 않습니다. 등기 전에는 정관·자본금·임원 보수 등 세금과 관련된 설립 준비를 함께 검토합니다."
+    },
+    "consult_exit": {
+      "situations": [
+        "run_corp"
+      ],
+      "dilution": [
+        "yes"
+      ],
+      "stock_option": [
+        "granted",
+        "yes",
+        "planning"
+      ],
+      "line": "투자 유치나 회사 매각을 앞두고 있다면 실사 전에 장부와 세무 처리를 점검하는 일회성 검토도 맡습니다."
+    },
+    "loss_line": "올해는 결손이라 감면·공제로 줄어드는 세금이 없습니다. 결손금은 다음 연도 이후 공제 대상이 될 수 있습니다(이 도구는 계산하지 않음).",
+    "loss_item": "순이익이 0 이하(결손)",
+    "loss_basis": "이 도구가 확인한 조문 없음(결손금 공제는 계산하지 않음)",
+    "mixed_industry": {
+      "item": "구분경리(업종별로 장부를 나눠 작성)",
+      "why": "업종별로 감면 대상 여부가 다를 수 있어 구분경리(업종별 장부 구분)가 필요할 수 있습니다.",
+      "unsettled": [
+        "other",
+        "other_info_comm",
+        "education_service",
+        "crypto_trading_brokerage",
+        "unknown"
+      ]
+    },
+    "conversion_rate": {
+      "hint": "개업일·사업장 지역을 알면 현재 감면율을 특정할 수 있습니다.",
+      "result": "{rates}(개업일·사업장 지역·나이로 계산한 엔진 결과, 업종이 감면 대상이라는 가정)",
+      "revenue_note": "{rate}는 그 해 수입금액이 {limit}원 이하일 때 적용됩니다.",
+      "line": "개업일·사업장 지역·나이로 계산한 현재 개인사업 감면율은 {rates}입니다(업종이 감면 대상일 때).",
+      "none_line": "개업일·사업장 지역·나이로 계산하면 현재 개인사업은 창업감면을 받지 않는 것으로 나옵니다.",
+      "industry_item": "현재 개인사업의 업종",
+      "industry_value": "감면 대상 업종으로 가정(묻지 않음)",
+      "industry_why": "업종이 감면 대상이 아니면 현재 감면율은 0%입니다.",
+      "engine_value": "개업일·사업장 지역·나이로 계산한 감면율(②)"
+    },
+    "first_filing": {
+      "first": "첫 부가가치세 확정신고",
+      "next": "다음 부가가치세 확정신고",
+      "moved": "(주말이라 {raw}에서 다음 평일로 옮김)",
+      "fiscal_default": "12월 결산 법인 기준이며, 결산월이 다르면 법인세 신고 기한도 달라집니다.",
+      "preregistration": "개업 전에 사업자등록을 신청했다면 신청일부터 과세기간을 계산하므로 기한이 달라질 수 있습니다.",
+      "simple": "간이과세자라면 첫 부가가치세 확정신고 기한은 {date}입니다."
+    },
+    "consult_first": "첫 상담(30분)은 비용이 들지 않습니다. 검토가 필요하면 범위를 정한 뒤 견적을 먼저 드립니다. 기장 계약 없이도 맡기실 수 있습니다.",
+    "key_traps": {
+      "_note": "진단 결과에 아래 항목이 있으면 결론을 바꾸는 항목부터 ①의 마지막 문장에 넣는다. 3문장 규칙을 지키고, 필요하면 「⑤를 먼저 확인」 문장을 대체한다.",
+      "order": [
+        "exclusion",
+        "pg_krw",
+        "withholding"
+      ],
+      "exclusion": {
+        "already": [
+          "창업으로 보지 않",
+          "창업감면을 새로 받",
+          "창업에서 제외"
+        ],
+        "trap_ids": [
+          "T-02",
+          "T-01"
+        ]
+      },
+      "pg_krw": {
+        "sentence": "해외 결제대행사를 거쳐 원화로 받은 대금에 영세율이 적용되지 않는다는 회신이 있습니다.",
+        "already": [
+          "영세율"
+        ],
+        "trap_ids": [
+          "T-10"
+        ]
+      },
+      "withholding": {
+        "sentence": {
+          "no": "프리랜서 외주비를 원천징수 없이 지급했다고 답하셔서 ③의 원천징수 정리부터 하셔야 합니다.",
+          "partly": "프리랜서 외주비의 원천징수를 일부만 처리했다고 답하셔서 ③의 원천징수 정리부터 하셔야 합니다."
+        },
+        "already": [
+          "원천징수"
+        ],
+        "trap_ids": [
+          "T-18a"
+        ]
+      }
+    },
+    "undecided_same_reduction": "창업중소기업 세액감면은 개인사업자·법인 어느 쪽으로 시작해도 {result}입니다.",
+    "consult_traps": {
+      "_note": "상담 본문은 전체 발생 함정에서 최대 3개를 선택한다. ①에 실제로 올린 key_traps 항목이 먼저이고, 이용자 답에 따라 발생한 함정이 다음이다. 일반 안내성 함정은 뒤로 보낸다. 같은 등급에서는 traps.priority 오름차순, 같은 값이면 발생 순서를 유지한다. 진단서 ④의 6개 제한과는 별도로 선택한다.",
+      "max": 3,
+      "general_ids": [
+        "T-06",
+        "T-09",
+        "T-18",
+        "T-23"
+      ]
+    }
+  },
+  "session_note": "다음 호출에는 session_id를 넣으세요. state는 서버 재시작으로 세션을 찾지 못할 때 쓰는 예비 값입니다. 옮기지 않아도 됩니다.",
+  "agent_notes": {
+    "question": "이 질문만 그대로 보여 주세요. ask와 choices를 고치거나 줄이지 말고, 이용자가 답하기 전에는 answer_interview를 호출하지 마세요. 결론이나 세율을 미리 말하지 마세요.",
+    "report": "report_markdown을 그대로 보여 주세요. 숫자와 결론을 바꾸지 말고, 필요하면 아래에 설명만 덧붙이세요.",
+    "pending": "아직 남은 질문이 있어 진단서를 만들지 않았습니다. 아래 질문 하나만 그대로 보여 주세요.",
+    "midpoint": "이 응답에는 midpoint_summary가 있습니다. 먼저 midpoint_summary를 한 글자도 고치지 말고 이용자에게 그대로 보여 주고, 그 아래에 이 질문 하나를 보여 주세요. 질문만 보여 주고 요약을 빼지 마세요."
+  },
+  "question_titles": {
+    "G0": "가장 궁금한 주제",
+    "G1": "사업 형태와 단계",
+    "G2": "사업 시작 방식",
+    "G2a": "사업·자산을 넘겨받은 방식",
+    "G3": "사업 시작일",
+    "G4": "사업장 위치",
+    "G5": "매출 유형",
+    "A1": "대표 나이",
+    "A1a": "병역 기간",
+    "A2": "주된 업종",
+    "A3": "지분·동업 구조",
+    "A3a": "지분이 줄어들 가능성",
+    "A4": "인구감소지역 여부",
+    "A4b": "인구감소지역 여부",
+    "A5": "연도별 수입금액",
+    "B0": "지금 받는 감면율",
+    "B1": "1년 순이익",
+    "B2": "대표 급여",
+    "B3": "법인 운영비와 남은 이익 처리",
+    "C1": "해외 대금 수령 방식",
+    "C1b": "해외에 제공하는 용역 종류",
+    "C1c": "해외 결제대행사 정산 방식",
+    "C2": "외주 상대",
+    "C2a": "프리랜서 원천징수",
+    "C2b": "해외 개인 외주의 작업 장소·결과물 권리",
+    "C2c": "해외 개인 외주 상대의 거주국",
+    "C3": "연구 조직·스톡옵션 계획",
+    "A6": "벤처기업 확인 여부"
+  },
+  "devtax_items": {
+    "consulting_education": {
+      "id": "V-7",
+      "title": "컨설팅·교육 용역 매출",
+      "status": "확인 필요",
+      "basis": [],
+      "todo": "컨설팅·교육 용역은 계약 상대(국내·해외, 기업·개인)와 용역 내용에 따라 세금계산서 발급과 부가가치세 처리가 달라질 수 있습니다. 계약서에 계약 상대와 용역 내용을 정리하고, 세금 처리는 상담으로 확인하세요.",
+      "unverified": [
+        "컨설팅·교육 용역 매출의 부가가치세 과세·면세 구분(이 도구가 조문을 확인하지 않음)"
+      ]
+    }
+  }
+}

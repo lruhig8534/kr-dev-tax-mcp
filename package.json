@@ -1,0 +1,16 @@
+{
+  "name": "kr-dev-tax-mcp",
+  "version": "0.1.0",
+  "description": "한국 AI·소프트웨어 개발자를 위한 세무 진단 MCP 서버(로컬 stdio, 의존성 없음)",
+  "type": "module",
+  "bin": { "kr-dev-tax-mcp": "bin/server.js" },
+  "files": ["bin", "src", "rules", "interview", "assets", "README.md", "LICENSE"],
+  "engines": { "node": ">=18" },
+  "license": "MIT",
+  "author": "Jihun Lim",
+  "repository": { "type": "git", "url": "git+https://github.com/lruhig8534/kr-dev-tax-mcp.git" },
+  "homepage": "https://github.com/lruhig8534/kr-dev-tax-mcp#readme",
+  "bugs": "https://github.com/lruhig8534/kr-dev-tax-mcp/issues",
+  "keywords": ["mcp", "model-context-protocol", "korea", "tax", "developer"],
+  "scripts": { "test": "node --test" }
+}

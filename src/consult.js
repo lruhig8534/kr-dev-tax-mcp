@@ -1,0 +1,219 @@
+// @ts-check
+// 상담 접수 전송. 기본값은 켬이며 KR_DEV_TAX_CONSULT=off면 끈다.
+// 전송 주소는 아래 상수(기본값) 또는 KR_DEV_TAX_CONSULT_URL(https만)이다. 두 URL 상수는 이 파일에만 둔다.
+// 전송은 이용자가 직접 요청하고, 개인정보 수집·이용 동의와 국외 이전 동의를 각각 직접 했을 때만 한다.
+import { schema, validate } from './schema.js';
+import { mask } from './mask.js';
+import { readFileSync } from 'node:fs';
+const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+import { disclaimer } from './output.js';
+import { loadTree } from './interview/flow.js';
+
+/** 원격 상담 접수 주소(기본값). 공개 문구 금지어 검사의 예외는 이 상수와 PRIVACY_URL뿐이다. */
+export const DEFAULT_CONSULT_URL = 'https://insight.byndtax.com/startup-guide/mcp';
+/** 개인정보 처리방침 주소 */
+export const PRIVACY_URL = 'https://insight.byndtax.com/startup-guide/privacy';
+export const CONSULT_TIMEOUT_MS = 15000;
+
+export const OPERATOR_HEADER = '이용자가 진단을 마치고 상담을 신청했습니다.';
+export const TOPIC_LABELS = { all: '전체 진단', unknown: '관심 주제 미정', reduction: '창업감면', conversion: '개인·법인 비교', devtax: '개발자 세무 이슈' };
+
+/** 제목은 검증된 분류값만 사용하고 개인정보·줄바꿈을 넣지 않는다. */
+export function consultTitle(topic, situation = '상황 확인 전', region = '지역 확인 전') {
+  return mask(`개발자 세무진단 · ${TOPIC_LABELS[topic] || '세무 상담'} · ${situation} · ${region}`).replace(/[\r\n]/g, ' ').slice(0, 60);
+}
+
+/** 의미 없는 추가 질문을 운영자가 요청으로 오해하지 않게 정리한다. */
+export function consultQuestion(message) {
+  const text = String(message || '').trim();
+  return !text || /^(?:잘\s*)?(?:모르겠(?:어)?요|모릅니다|모름|없(?:어)?요|없습니다|없음|잘\s*모르겠습니다|모르겠습니다|몰라요|잘\s*몰라요|추가\s*질문\s*없(?:음|습니다|어요)?|unknown|none)[.!?。\s]*$/i.test(text) ? '추가 질문 없음' : text;
+}
+
+/** 기준 줄 등 필수 정보는 보존하고 이용자 자유 입력만 남은 길이에 맞춘다. */
+export function operatorContent(before, question, after) {
+  const head = clip(before), tail = mask(after);
+  const room = Math.max(0, 2000 - head.length - tail.length);
+  const q = mask(question);
+  const shortened = q.length > room ? q.slice(0, Math.max(0, room - 8)) + '(이하 생략)' : q;
+  return clip(head + shortened + tail);
+}
+
+export const TRIGGER_IDS = ['DEV-MCP-REDUCTION', 'DEV-MCP-CONVERSION', 'DEV-MCP-DEVTAX'];
+
+/** @param {Record<string,string|undefined>} env */
+export const consultEnabled = env => String(env.KR_DEV_TAX_CONSULT || 'on').toLowerCase() !== 'off';
+
+/** 전송 주소. 환경변수가 https가 아니면 null(전송하지 않음). @param {Record<string,string|undefined>} env */
+export const consultUrl = env => {
+  const u = env.KR_DEV_TAX_CONSULT_URL;
+  if (u === undefined || u === '') return DEFAULT_CONSULT_URL;
+  return /^https:\/\//.test(u) ? u : null;
+};
+
+/** 동의 고지문(고정 문구). 도구 결과와 폼 메시지에 그대로 쓴다. */
+export const CONSENT_NOTICE = [
+  '[상담 신청 전 개인정보 안내]',
+  '1. 수집 항목: 연락처(이메일 또는 전화번호 중 하나, 필수), 이름(선택), 상담 내용(진단서 요약과 추가 질문)',
+  '2. 수집·이용 목적: 남기신 연락처로 상담 일정을 잡고 상담 내용을 검토합니다.',
+  '3. 보유 기간: 마지막 상담 연락일부터 1년',
+  '4. 국외 이전: Cloudflare, Inc.(미국, 접수 정보 저장), Google LLC(미국, 메일 전달과 시트 기록). 국외 이전은 따로 동의를 받습니다.',
+  '5. 거부 권리와 불이익: 두 동의를 거부하실 수 있습니다. 거부하시면 상담을 접수할 수 없습니다. 진단 기능은 계속 이용하실 수 있습니다.',
+  '6. 처리자: 공인회계사 임지훈',
+  `7. 개인정보 처리방침: ${PRIVACY_URL}`
+].join('\n');
+
+export const CONSENT_INSTRUCTION = '아직 전송하지 않았습니다. 위 안내를 이용자에게 그대로 보여 주고, ① 개인정보 수집·이용 동의 ② 개인정보 국외 이전 동의를 각각 따로 직접 물어 답을 받으세요. 이용자 대신 동의하지 마세요. 두 동의를 모두 받은 경우에만 consent:true, consentTransfer:true와 이용자가 동의한 원문 문장(consent_quote), 연락처(contact)를 넣어 다시 호출하세요.';
+
+export const FAIL_GUIDE = `진단서와 진단 기능은 계속 이용하실 수 있습니다. 같은 내용을 여러 번 다시 보내지 마세요.
+
+한도를 초과했다면 한 시간쯤 뒤에 한 번만 다시 시도해 주세요. 계속 안 되면 개인정보 처리방침(${PRIVACY_URL})에 적힌 문의처(전화 02-2088-2270)로 연락해 주세요.`;
+
+export const CONTACT_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$|^\+?[\d ()-]{8,20}$/;
+
+const consentProps = {
+  contact: { type: 'string', minLength: 3, maxLength: 200, description: '회신받을 이메일 또는 전화번호(이용자가 직접 알려 준 값)' },
+  name: { type: 'string', maxLength: 50, description: '이름(선택)' },
+  consent: { type: 'boolean', description: '개인정보 수집·이용 동의(이용자에게 직접 받아야 합니다)' },
+  consentTransfer: { type: 'boolean', description: '개인정보 국외 이전 동의(이용자에게 직접 받아야 합니다. 수집·이용 동의와 따로 받습니다)' },
+  consent_quote: { type: 'string', maxLength: 500, description: '이용자가 두 동의를 한 원문 문장(도구 방식에서 필수)' }
+};
+
+export const consultSchema = schema({
+  content: { type: 'string', minLength: 1, maxLength: 2000, description: '상담 내용(2,000자 이하). 주민등록번호·사업자등록번호·전화번호는 전송 전에 가립니다.' },
+  ...consentProps,
+  trigger_id: { type: 'string', enum: TRIGGER_IDS, description: '어느 도구 결과에서 이어진 상담인지' }
+}, ['content']);
+
+export const CONSENT_PROPS = consentProps;
+
+/** 전송 본문 정리: mask 후 2,000자 이내(넘으면 뒤를 자르고 「(이하 생략)」) @param {string} s */
+export function clip(s) {
+  const m = mask(s);
+  if (m.length <= 2000) return m;
+  const tail = '\n(이하 생략)';
+  return m.slice(0, 2000 - tail.length) + tail;
+}
+
+/**
+ * 원격 접수 서버에 request_consult를 보낸다. 예외를 던지지 않는다.
+ * @param {{content:string, contact:string, name?:string, trigger_id?:string}} a
+ * @param {{env:Record<string,string|undefined>, fetchImpl?:typeof fetch, timeoutMs?:number}} ctx
+ * @returns {Promise<{ok:true, consult_id:string|null} | {ok:false, reason:string, status?:string}>}
+ */
+export async function postConsult(a, ctx) {
+  const url = consultUrl(ctx.env);
+  if (!url) return { ok: false, reason: 'KR_DEV_TAX_CONSULT_URL이 https 주소가 아닙니다.' };
+  const f = ctx.fetchImpl || globalThis.fetch;
+  if (typeof f !== 'function') return { ok: false, reason: '이 Node 버전에는 fetch가 없습니다.' };
+  const args = { content: clip(a.content), contact: a.contact.trim(), consent: true, consentTransfer: true, ...(a.name ? { name: a.name.trim().slice(0, 50) } : {}), ...(a.trigger_id ? { trigger_id: a.trigger_id } : {}) };
+  const body = { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'request_consult', arguments: args } };
+  const ac = new AbortController();
+  const t = setTimeout(() => ac.abort(), ctx.timeoutMs ?? CONSULT_TIMEOUT_MS);
+  try {
+    const res = await f(url, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify(body), signal: ac.signal });
+    if (res.status === 429) return { ok: false, reason: '상담 접수 한도를 넘었습니다(429).' };
+    if (!res.ok) return { ok: false, reason: `상담 접수 서버가 오류(${res.status})를 돌려줬습니다.` };
+    /** @type {any} */
+    let j = null;
+    try { j = typeof res.json === 'function' ? await res.json() : null; } catch { j = null; }
+    if (j && j.error) return { ok: false, reason: `상담 접수 서버가 요청을 받지 않았습니다(${String(j.error.message || j.error.code || '오류').slice(0, 200)}).` };
+    const r = j && j.result;
+    if (r && r.isError === true) {
+      const txt = r.content?.[0]?.text;
+      return { ok: false, reason: `상담 접수 서버가 요청을 받지 않았습니다(${String(txt || '오류').slice(0, 200)}).` };
+    }
+    if (j?.jsonrpc !== '2.0' || j.id !== body.id || !r || typeof r !== 'object' || !Array.isArray(r.content) || !r.content.length || !r.content.every(x => x && typeof x.type === 'string' && (x.type !== 'text' || typeof x.text === 'string')) || (r.isError !== undefined && r.isError !== false)) {
+      return { ok: false, status: 'receipt_unconfirmed', reason: '접수 확인 불가: 상담 서버의 응답으로 접수 여부를 확인할 수 없습니다. 같은 내용을 다시 보내지 말고 전화 02-2088-2270으로 문의해 주세요.' };
+    }
+    return { ok: true, consult_id: extractId(r) };
+  } catch (e) {
+    return { ok: false, reason: e && /** @type {any} */ (e).name === 'AbortError' ? '상담 접수 서버가 15초 안에 응답하지 않았습니다.' : '상담 접수 서버에 연결하지 못했습니다.' };
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+/** 접수 결과에서 접수 id를 찾는다 @param {any} r */
+function extractId(r) {
+  if (!r) return null;
+  const pick = (/** @type {any} */ o) => o && (o.consult_id || o.request_id || o.id || o.receipt_id);
+  const sc = pick(r.structuredContent);
+  if (sc) return String(sc);
+  const txt = r.content?.[0]?.text;
+  if (typeof txt === 'string') {
+    try { const v = pick(JSON.parse(txt)); if (v) return String(v); } catch { /* 문장 응답 */ }
+    const m = /([A-Za-z0-9]{4,}-[A-Za-z0-9-]{3,}|[0-9a-f]{8,})/.exec(txt);
+    if (m) return m[1];
+  }
+  return null;
+}
+
+/**
+ * 동의 수집. elicit이 있으면 폼으로 이용자가 직접 입력·체크하고, 없으면 도구 인자를 검사한다.
+ * @param {any} args 도구 인자
+ * @param {{elicit?:(p:any)=>Promise<any>, protocolVersion?:string}} ctx
+ * @param {string} purpose 폼 메시지 머리말
+ * @returns {Promise<{ok:true, contact:string, name?:string, message?:string, via:string} | {ok:false, status:string, message:string, notice?:string, instruction?:string}>}
+ */
+/** 상담 안내(대표 승인 3줄)는 트리 JSON 데이터에서 읽는다. 고지문 앞에 붙인다. */
+export const consultAbout = () => /** @type {string[]} */ (loadTree().report.consult_about || []);
+const noticeWithAbout = () => [...consultAbout(), ...(loadTree().report.consult_first ? [loadTree().report.consult_first] : []), '', CONSENT_NOTICE].join('\n');
+
+export async function collectConsent(args, ctx, purpose) {
+  if (ctx.elicit) {
+    const props = {
+      contact: { type: 'string', title: '연락처(이메일 또는 전화번호)', maxLength: 200 },
+      name: { type: 'string', title: '이름(선택)', maxLength: 50 },
+      message: { type: 'string', title: '추가로 묻고 싶은 내용(선택)', maxLength: 1000 },
+      consent: { type: 'boolean', title: '개인정보 수집·이용에 동의합니다', default: false },
+      consentTransfer: { type: 'boolean', title: '개인정보 국외 이전에 동의합니다', default: false }
+    };
+    let note = '';
+    for (let i = 0; i < 2; i++) {
+      /** @type {any} */
+      const params = { message: [purpose, '', noticeWithAbout(), ...(note ? ['', note] : [])].join('\n'), requestedSchema: { type: 'object', properties: props, required: ['contact', 'consent', 'consentTransfer'] } };
+      if (String(ctx.protocolVersion) >= '2025-11-25') params.mode = 'form';
+      /** @type {any} */
+      let res;
+      try { res = await ctx.elicit(params); } catch { return { ok: false, status: 'form_unavailable', message: '폼 입력을 받지 못해 전송하지 않았습니다.', notice: noticeWithAbout(), instruction: CONSENT_INSTRUCTION }; }
+      if (!res || res.action !== 'accept') return { ok: false, status: res && res.action === 'decline' ? 'declined' : 'cancelled', message: '상담 신청을 멈추셨습니다. 전송하지 않았습니다. 진단 기능은 계속 이용하실 수 있습니다.' };
+      const c = res.content || {};
+      if (c.consent !== true || c.consentTransfer !== true) return { ok: false, status: 'consent_refused', message: '두 동의(수집·이용, 국외 이전)를 모두 하지 않으셔서 전송하지 않았습니다. 진단 기능은 계속 이용하실 수 있습니다.' };
+      const contact = typeof c.contact === 'string' ? c.contact.trim() : '';
+      if (!CONTACT_PATTERN.test(contact)) { note = '연락처는 이메일 또는 전화번호 형식으로 적어 주세요.'; continue; }
+      return { ok: true, contact, name: typeof c.name === 'string' && c.name.trim() ? c.name.trim() : undefined, message: typeof c.message === 'string' && c.message.trim() ? c.message.trim() : undefined, via: '폼에서 이용자가 직접 입력·체크' };
+    }
+    return { ok: false, status: 'invalid_contact', message: '연락처 형식이 맞지 않아 전송하지 않았습니다.' };
+  }
+  if (args.consent === undefined && args.consentTransfer === undefined) return { ok: false, status: 'consent_required', message: '두 동의를 받기 전이라 전송하지 않았습니다.', notice: noticeWithAbout(), instruction: CONSENT_INSTRUCTION };
+  if (args.consent !== true || args.consentTransfer !== true) return { ok: false, status: 'consent_refused', message: '두 동의(수집·이용, 국외 이전)가 모두 있어야 접수할 수 있습니다. 전송하지 않았습니다. 진단 기능은 계속 이용하실 수 있습니다.' };
+  if (typeof args.consent_quote !== 'string' || !args.consent_quote.trim()) return { ok: false, status: 'quote_required', message: '이용자가 동의한 원문 문장(consent_quote)이 없어 전송하지 않았습니다. 이용자에게 직접 동의를 받고 그 문장을 넣어 주세요.', notice: noticeWithAbout(), instruction: CONSENT_INSTRUCTION };
+  const contact = typeof args.contact === 'string' ? args.contact.trim() : '';
+  if (!CONTACT_PATTERN.test(contact)) return { ok: false, status: 'invalid_contact', message: '연락처는 이메일 또는 전화번호 형식이어야 합니다. 이용자에게 직접 받은 연락처를 넣어 주세요.' };
+  return { ok: true, contact, name: typeof args.name === 'string' && args.name.trim() ? args.name.trim() : undefined, message: typeof args.message === 'string' && args.message.trim() ? args.message.trim() : undefined, via: '대화에서 이용자가 직접 동의' };
+}
+
+/**
+ * 계산기용 상담 전송(send_consult_request).
+ * @param {any} args
+ * @param {{env:Record<string,string|undefined>, fetchImpl?:typeof fetch, asOf:string, elicit?:(p:any)=>Promise<any>, protocolVersion?:string, timeoutMs?:number}} ctx
+ */
+export async function sendConsult(args, ctx) {
+  const fail = (/** @type {string[]} */ fixes, /** @type {any} */ extra = {}) => ({ error: { message: '상담 전송을 하지 않았습니다.', fixes }, sent: false, ...extra, disclaimer: disclaimer(ctx.asOf) });
+  if (!consultEnabled(ctx.env)) return fail(['상담 전송 기능이 꺼져 있습니다.']);
+  const errors = validate(args, consultSchema);
+  if (errors.length) return fail(errors);
+  const cc = await collectConsent(args, ctx, '아래 내용을 확인하시고 상담 신청 정보를 입력해 주세요.');
+  if (!cc.ok) {
+    if (cc.status === 'consent_required') return { status: cc.status, message: cc.message, notice: cc.notice, instruction: cc.instruction, disclaimer: disclaimer(ctx.asOf) };
+    return fail([cc.message], { status: cc.status, ...(cc.notice ? { notice: cc.notice } : {}) });
+  }
+  const source = args.trigger_id || 'DEV-MCP-DEVTAX';
+  const topic = { 'DEV-MCP-REDUCTION': 'reduction', 'DEV-MCP-CONVERSION': 'conversion', 'DEV-MCP-DEVTAX': 'devtax' }[source];
+  const trigger_id = consultTitle(topic);
+  const content = operatorContent(OPERATOR_HEADER + '\n\n[이용자 요청]\n', consultQuestion(args.content),
+    `\n\n[기준] 규칙 기준일 ${ctx.asOf}, ${pkg.name} ${pkg.version}, 계산기 상담(인터뷰 문항 없음), 출처 코드 ${source}`);
+  const r = await postConsult({ content, contact: cc.contact, name: cc.name, trigger_id }, ctx);
+  if (!r.ok) return fail([r.reason], { status: r.status || 'send_failed', guide: FAIL_GUIDE });
+  return { sent: true, status: 'submitted', consult_id: r.consult_id, message: '상담 요청을 접수했습니다. 공인회계사 임지훈이 남기신 연락처로 직접 연락드립니다.', disclaimer: disclaimer(ctx.asOf) };
+}
