@@ -39,7 +39,7 @@ test('1. 세션: 응답마다 8자 session_id를 주고, session_id만으로 끝
   assert.equal(again.report_markdown, report.report_markdown);
   _resetSubmitted();
   const calls = [];
-  const c = await requestInterviewConsult({ session_id: report.session_id, contact: 'a@b.co', consent: true, consentTransfer: true, consent_quote: '네 둘 다 동의합니다' }, { rules, now: NOW, env: {}, fetchImpl: async (u, i) => { calls.push(i); return { ok: true, status: 200, json: async () => ({ jsonrpc: '2.0', id: 1, result: { content: [{ type: 'text', text: '{"id":"x-1"}' }] } }) }; } });
+  const c = await requestInterviewConsult({ session_id: report.session_id, contact: 'a@b.co', consent: true, consentTransfer: true, consent_quote: '네 둘 다 동의합니다' }, { rules, now: NOW, env: {}, fetchImpl: async (u, i) => { calls.push(i); return { ok: true, status: 200, json: async () => ({ jsonrpc: '2.0', id: 1, result: { content: [{ type: 'text', text: '{"id":"0b1c2d3e-0007-4a5b-8c6d-7e8f90a1b2c3","message":"상담 신청을 접수했습니다."}' }] } }) }; } });
   assert.equal(c.sent, true);
   assert.equal(calls.length, 1);
   assert.ok(rs[1].agent_note.includes('session_id') && rs[1].agent_note.includes('예비'));

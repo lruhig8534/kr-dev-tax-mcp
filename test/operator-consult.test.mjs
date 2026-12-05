@@ -43,7 +43,7 @@ test('무의미한 추가 질문만 정규화하고 구체 요청은 그대로 �
 });
 test('계산기 최대 길이 요청도 출처와 버전을 잃지 않는다(모의 전송만)',async()=>{
  let wire;
- const result=await sendConsult({content:'가'.repeat(1980)+'010-1234-5678',contact:'dev@example.com',consent:true,consentTransfer:true,consent_quote:'수집·이용과 국외 이전 모두 동의합니다',trigger_id:'DEV-MCP-REDUCTION'}, {env:{},asOf:ctx.rules.as_of,fetchImpl:async(_,init)=>{wire=JSON.parse(init.body).params.arguments;return {ok:true,status:200,json:async()=>({jsonrpc:'2.0',id:1,result:{content:[{type:'text',text:JSON.stringify({id:'c-1',message:'상담 신청을 접수했습니다.'})}]}})};}});
+ const result=await sendConsult({content:'가'.repeat(1980)+'010-1234-5678',contact:'dev@example.com',consent:true,consentTransfer:true,consent_quote:'수집·이용과 국외 이전 모두 동의합니다',trigger_id:'DEV-MCP-REDUCTION'}, {env:{},asOf:ctx.rules.as_of,fetchImpl:async(_,init)=>{wire=JSON.parse(init.body).params.arguments;return {ok:true,status:200,json:async()=>({jsonrpc:'2.0',id:1,result:{content:[{type:'text',text:JSON.stringify({id:'0b1c2d3e-0006-4a5b-8c6d-7e8f90a1b2c3',message:'상담 신청을 접수했습니다.'})}]}})};}});
  assert.equal(result.sent,true);assert.ok(wire.content.length<=2000);assert.ok(wire.content.endsWith('출처 코드 DEV-MCP-REDUCTION'));assert.ok(wire.content.startsWith(OPERATOR_HEADER));assert.ok(wire.trigger_id.includes('창업감면'));assert.ok(!wire.content.includes('010-1234-5678'));
 });
 

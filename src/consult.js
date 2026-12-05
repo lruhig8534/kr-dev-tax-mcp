@@ -179,12 +179,13 @@ export function clip(s) {
  * 저장 전 실패가 확실한 HTTP 상태: 400(본문 읽기 실패), 403(허용되지 않은 origin), 404(경로), 405(메서드), 413(본문 크기), 415(content-type), 429(앞단 한도).
  * 저장 전 JSON-RPC 오류: -32700(JSON 구문), -32600(요청 형식), -32601(메서드), -32602(인자).
  * 도구 결과 isError 중 저장 전이 확실한 것은 호출 한도 문구(MCP_LIMIT_TEXT)뿐이다. 그 밖의 isError는 입력 검증 실패와 저장(DB) 오류가 같은 문구라 구분할 수 없다.
- * 성공: result.content[0].text = JSON.stringify({ id: crypto.randomUUID(), message }).
+ * 성공: result.content[0].text = JSON.stringify({ id: crypto.randomUUID(), message: '상담 신청을 접수했습니다. …' }).
  */
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PRE_SAVE_HTTP = new Set([400, 403, 404, 405, 413, 415, 429]);
 const PRE_SAVE_RPC = new Set([-32700, -32600, -32601, -32602]);
 const MCP_LIMIT_TEXT = '잠시 후 다시 시도하거나 웹 페이지(https://insight.byndtax.com/startup-guide/)의 상담 신청을 이용해 주세요';
-export const CONSULT_OFF = '상담 전송 기능이 꺼져 있어 보내지 않았습니다.';
+export const CONSULT_OFF = '상담 전송 기능이 꺼져 있어 상담 요청을 보내지 않았습니다.';
 
 /**
  * 원격 접수 서버에 request_consult를 보낸다. 예외를 던지지 않는다.
@@ -230,12 +231,12 @@ export async function postConsult(a, ctx) {
     // 2) 도구 오류: 호출 한도(저장 전)만 다시 시도 가능. 그 밖의 isError는 저장 단계 오류일 수 있다.
     if (r.isError === true) return txt === MCP_LIMIT_TEXT ? { ok: false, reason: `상담 접수 서버가 요청을 받지 않았습니다(${txt.slice(0, 200)}).` } : unsure(RECEIPT_BAD);
     if (r.isError !== undefined && r.isError !== false) return unsure(RECEIPT_BAD);
-    // 3) 성공: 텍스트가 JSON이고 접수 번호(id)가 서버 형식(영문·숫자·_- 1~100자)일 때만
+    // 3) 성공: 서버가 돌려주는 형식 그대로일 때만. 텍스트가 JSON 객체이고 id가 crypto.randomUUID 형식(8-4-4-4-12 16진), message가 비어 있지 않은 문자열
     /** @type {any} */
     let v = null;
     try { v = JSON.parse(txt); } catch { v = null; }
     const id = v && typeof v === 'object' && !Array.isArray(v) ? v.id : undefined;
-    if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{1,100}$/.test(id)) return unsure(RECEIPT_BAD);
+    if (typeof id !== 'string' || !UUID_RE.test(id) || typeof v.message !== 'string' || !v.message.trim()) return unsure(RECEIPT_BAD);
     return { ok: true, consult_id: id };
   } catch (e) {
     // 시간 초과는 서버가 이미 받았을 수 있어 접수 확인 불가로 본다.

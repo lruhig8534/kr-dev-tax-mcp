@@ -25,7 +25,7 @@ const jsonRes = body => ({ ok: true, status: 200, json: async () => body });
 const consultBody = async state => {
   _resetSubmitted();
   const calls = [];
-  const fetchImpl = async (url, init) => { calls.push(JSON.parse(init.body)); return jsonRes({ jsonrpc: '2.0', id: 1, result: { content: [{ type: 'text', text: JSON.stringify({ ok: true, id: 'c-1' }) }] } }); };
+  const fetchImpl = async (url, init) => { calls.push(JSON.parse(init.body)); return jsonRes({ jsonrpc: '2.0', id: 1, result: { content: [{ type: 'text', text: JSON.stringify({ id: '0b1c2d3e-0006-4a5b-8c6d-7e8f90a1b2c3', message: '상담 신청을 접수했습니다.' }) }] } }); };
   await requestInterviewConsult({ state, contact: 'dev@example.com', consent: true, consentTransfer: true, consent_quote: '네, 개인정보 수집·이용에 동의하고 국외 이전에도 동의합니다.' }, { rules, now: NOW, env: {}, fetchImpl });
   return calls[0].params.arguments.content;
 };

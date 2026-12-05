@@ -13,7 +13,7 @@ import { oneYearBefore } from '../src/dates.js';
 import { checkStartupTaxReduction } from '../src/tools/reduction.js';
 
 const consent = { contact: 'dev@example.com', consent: true, consentTransfer: true, consent_quote: '두 동의에 각각 동의합니다.' };
-const success = { jsonrpc: '2.0', id: 1, result: { content: [{ type: 'text', text: JSON.stringify({ ok: true, id: 'c-20261205-0003' }) }] } };
+const success = { jsonrpc: '2.0', id: 1, result: { content: [{ type: 'text', text: JSON.stringify({ id: '0b1c2d3e-0004-4a5b-8c6d-7e8f90a1b2c3', message: '상담 신청을 접수했습니다.' }) }] } };
 const okRes = () => new Response(JSON.stringify(success), { status: 200 });
 const ON = { KR_DEV_TAX_CONSULT: 'on', KR_DEV_TAX_CONSULT_URL: 'https://example.invalid/mcp' };
 const calcCtx = (fetchImpl, extra = {}) => ({ env: ON, fetchImpl, asOf: rules.as_of, timeoutMs: 50, ...extra });
@@ -99,7 +99,7 @@ test('2. 인터뷰: 장부가 가득 차면 보내지 않는다', async () => {
 test('2. README: 두 상담 도구가 각각 최대 500건', () => {
   const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
   assert.match(readme, /각각 최대 500건/);
-  assert.match(readme, /서버를 다시 시작하면 사라집니다/);
+  assert.match(readme, /서버를 다시 시작하면 기록이 사라집니다/);
 });
 
 // ---------- 3. HTTP 상태 분류 ----------

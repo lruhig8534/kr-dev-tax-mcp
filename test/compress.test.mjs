@@ -67,7 +67,7 @@ test('A. 상담 전송 본문에는 직접 확인할 상위 3개 이름을 쓴�
   const r = runPath(Q.Q2, 'all', {}, ON).report;
   _resetSubmitted();
   const calls = [];
-  const fetchImpl = async (url, init) => { calls.push(JSON.parse(init.body)); return { ok: true, status: 200, json: async () => ({ jsonrpc: '2.0', id: 1, result: { content: [{ type: 'text', text: JSON.stringify({ ok: true, id: 'c-1' }) }] } }) }; };
+  const fetchImpl = async (url, init) => { calls.push(JSON.parse(init.body)); return { ok: true, status: 200, json: async () => ({ jsonrpc: '2.0', id: 1, result: { content: [{ type: 'text', text: JSON.stringify({ id: '0b1c2d3e-0006-4a5b-8c6d-7e8f90a1b2c3', message: '상담 신청을 접수했습니다.' }) }] } }) }; };
   await requestInterviewConsult({ state: r.state, contact: 'dev@example.com', consent: true, consentTransfer: true, consent_quote: '네, 개인정보 수집·이용에 동의하고 국외 이전에도 동의합니다.' }, { rules: ictx.rules, now: ictx.now, env: {}, fetchImpl });
   const body = calls[0].params.arguments.content;
   const c = r.report.confirm_counts;

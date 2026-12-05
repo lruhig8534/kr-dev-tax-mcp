@@ -17,7 +17,7 @@ import { checkStartupTaxReduction } from '../src/tools/reduction.js';
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const consent = { contact: 'dev@example.com', consent: true, consentTransfer: true, consent_quote: '두 동의에 각각 동의합니다.' };
 const response = (body, status = 200) => ({ ok: status >= 200 && status < 300, status, json: async () => body });
-const success = { jsonrpc: '2.0', id: 1, result: { content: [{ type: 'text', text: JSON.stringify({ ok: true, id: 'c-20261205-0001' }) }] } };
+const success = { jsonrpc: '2.0', id: 1, result: { content: [{ type: 'text', text: JSON.stringify({ id: '0b1c2d3e-0002-4a5b-8c6d-7e8f90a1b2c3', message: '상담 신청을 접수했습니다.' }) }] } };
 const ON = { KR_DEV_TAX_CONSULT: 'on', KR_DEV_TAX_CONSULT_URL: 'https://example.invalid/mcp' };
 const calcCtx = fetchImpl => ({ env: ON, fetchImpl, asOf: rules.as_of, timeoutMs: 30 });
 const intCtx = (fetchImpl, extra = {}) => ({ rules, now: NOW, env: {}, fetchImpl, timeoutMs: 30, ...extra });
@@ -39,7 +39,7 @@ test('1. 계산기 상담: 같은 내용·연락처 동시 3건은 1회만 전�
   for (const x of out.filter(x => x.status === 'already_sending')) assert.equal(x.sent, false);
   const again = await sendConsult(args, c);
   assert.equal(again.status, 'already_submitted');
-  assert.equal(again.consult_id, 'c-20261205-0001');
+  assert.equal(again.consult_id, '0b1c2d3e-0002-4a5b-8c6d-7e8f90a1b2c3');
   assert.equal(calls, 1);
   // 연락처나 내용이 다르면 다른 요청이다.
   assert.equal((await sendConsult({ ...args, contact: 'other@example.com' }, c)).status, 'submitted');

@@ -213,7 +213,7 @@ test('① 3문장 규칙 유지, 새 문구 금지어 없음(URL 예외 두 주�
 test('상담 전송 본문에 월 기장료 구간 한 줄이 들어간다', async () => {
   _resetSubmitted();
   const calls = [];
-  const fetchImpl = async (url, init) => { calls.push(JSON.parse(init.body)); return { ok: true, status: 200, json: async () => ({ jsonrpc: '2.0', id: 1, result: { content: [{ type: 'text', text: JSON.stringify({ ok: true, id: 'c-1' }) }] } }) }; };
+  const fetchImpl = async (url, init) => { calls.push(JSON.parse(init.body)); return { ok: true, status: 200, json: async () => ({ jsonrpc: '2.0', id: 1, result: { content: [{ type: 'text', text: JSON.stringify({ id: '0b1c2d3e-0006-4a5b-8c6d-7e8f90a1b2c3', message: '상담 신청을 접수했습니다.' }) }] } }) }; };
   const state = run(Q.Q2).state;
   await requestInterviewConsult({ state, contact: 'dev@example.com', consent: true, consentTransfer: true, consent_quote: '네, 개인정보 수집·이용에 동의하고 국외 이전에도 동의합니다.' }, { rules, now: NOW, env: {}, fetchImpl });
   const body = calls[0].params.arguments.content;

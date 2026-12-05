@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { schema, validate } from '../schema.js';
 import { disclaimer } from '../output.js';
-import { consultEnabled, collectConsent, postConsult, OPERATOR_HEADER, TOPIC_LABELS, consultTitle, consultQuestion, operatorContent, CONSENT_PROPS, FAIL_GUIDE, UNCONFIRMED_REPEAT, ALREADY_SENDING, LEDGER_FULL, newLedger } from '../consult.js';
+import { consultEnabled, collectConsent, postConsult, OPERATOR_HEADER, TOPIC_LABELS, consultTitle, consultQuestion, operatorContent, CONSENT_PROPS, FAIL_GUIDE, UNCONFIRMED_REPEAT, ALREADY_SENDING, LEDGER_FULL, newLedger, clip, hashKey, normalizeContact } from '../consult.js';
 import { plan, labelOf, regionOf, regionLabel, REAL_SIDO } from './flow.js';
 import { TREE, respond, resolveState } from './index.js';
 import { normalizeSido } from '../calc/region.js';
@@ -28,7 +28,9 @@ export const interviewConsultSchema = schema({
 
 /** 같은 state의 중복 전송 방지(프로세스 메모리 기준). 접수 확인 불가(unconfirmed)도 남겨 다시 보내지 않는다. */
 const SUBMITTED = newLedger();
-export const _resetSubmitted = () => SUBMITTED.clear();
+/** 송신본 장부: 실제 송신본(가림·절단 뒤)+정규화 연락처+출처. 다른 세션의 같은 송신본도 막는다(TTL·한도 규칙은 같다). */
+const SENT_CONTENT = newLedger();
+export const _resetSubmitted = () => { SUBMITTED.clear(); SENT_CONTENT.clear(); };
 export const _interviewLedgerForTest = () => SUBMITTED;
 /** @param {string} s */
 const keyOf = s => createHash('sha256').update(s).digest('hex');
@@ -97,7 +99,7 @@ async function consultOnce(args, ctx, now) {
   if (errors.length) return fail('입력값을 확인해 주세요.', errors);
   const dec = resolveState(args, ctx);
   if ('error' in dec) return fail(dec.error, ['직전 응답의 session_id를 넣거나, 서버가 다시 시작됐다면 마지막 state를 함께 넣어 주세요. 둘 다 안 되면 start_interview로 다시 시작해 주세요.']);
-  // 같은 인터뷰(세션과 답이 같은 상태)로는 한 번만 접수한다.
+  // 같은 인터뷰(세션과 답이 같은 상태)로는 한 번만 접수한다(같은 세션의 동시 폼 방지). 다른 세션의 같은 송신본은 아래 송신본 장부가 막는다.
   const key = keyOf(JSON.stringify({ sid: dec.state.sid, a: dec.state.a, k: dec.state.k, m: dec.state.m }));
   if (SUBMITTED.get(key)?.status === 'sending') return fail('이미 전송 중입니다.', [ALREADY_SENDING], { status: 'already_sending' });
   if (SUBMITTED.get(key)?.status === 'unconfirmed') return fail('앞선 상담 신청이 접수됐는지 확인하지 못했습니다.', [UNCONFIRMED_REPEAT], { status: 'receipt_unconfirmed', guide: FAIL_GUIDE });
@@ -107,18 +109,28 @@ async function consultOnce(args, ctx, now) {
   if (p.next) return fail('아직 진단서가 없습니다.', ['남은 질문에 모두 답해 진단서를 받은 뒤 상담을 신청할 수 있습니다.']);
   const rep = respond(dec.state, rctx, 'get_interview_report');
   if (!SUBMITTED.set(key, { status: 'sending' })) return fail('상담 신청 미전송', [LEDGER_FULL], { status: 'busy' });
+  /** @type {string|null} 이 호출이 송신본 장부에 등록한 키 */
+  let ckey = null;
   try {
     const cc = await collectConsent(args, ctx, '이 진단서를 공인회계사 임지훈에게 보내 상담을 신청합니다. 아래 안내를 확인하시고 연락처를 입력해 주세요.');
     if (!cc.ok) {
       if (cc.status === 'consent_required') return { tool: TOOL, status: cc.status, message: cc.message, notice: cc.notice, instruction: cc.instruction, disclaimer: disclaimer(asOf) };
       return fail(cc.message, [cc.message], { status: cc.status, ...(cc.notice ? { notice: cc.notice, instruction: cc.instruction } : {}) });
     }
-    const content = buildConsultContent(rep, p.vars, cc.message, ctx.rules);
+    const content = clip(buildConsultContent(rep, p.vars, cc.message, ctx.rules));
     const trigger_id = buildConsultTitle(p.vars);
+    // 송신본 기준 중복 확인과 전송 중 등록은 fetch 전에 await 없이 한 번에 한다.
+    ckey = hashKey({ content, contact: normalizeContact(cc.contact), source: `DEV-MCP-INTERVIEW-${p.vars.topic || 'all'}` });
+    const prev = SENT_CONTENT.get(ckey);
+    if (prev?.status === 'sending') { ckey = null; return fail('이미 전송 중입니다.', [ALREADY_SENDING], { status: 'already_sending' }); }
+    if (prev?.status === 'unconfirmed') { ckey = null; return fail('앞선 상담 신청이 접수됐는지 확인하지 못했습니다.', [UNCONFIRMED_REPEAT], { status: 'receipt_unconfirmed', guide: FAIL_GUIDE }); }
+    if (prev?.status === 'submitted') { ckey = null; return { tool: TOOL, sent: true, status: 'already_submitted', consult_id: prev.consult_id, message: '이 진단서로 이미 상담 신청을 접수했습니다. 다시 보내지 않았습니다. 공인회계사 임지훈이 남기신 연락처로 직접 연락드립니다.', disclaimer: disclaimer(asOf) }; }
+    if (!SENT_CONTENT.set(ckey, { status: 'sending' })) { ckey = null; return fail('상담 신청 미전송', [LEDGER_FULL], { status: 'busy' }); }
     const r = await postConsult({ content, contact: cc.contact, name: cc.name, trigger_id }, ctx);
-    if (!r.ok && r.status === 'receipt_unconfirmed') SUBMITTED.set(key, { status: 'unconfirmed' });
+    if (!r.ok && r.status === 'receipt_unconfirmed') { SUBMITTED.set(key, { status: 'unconfirmed' }); SENT_CONTENT.set(ckey, { status: 'unconfirmed' }); }
     if (!r.ok) return fail('상담 신청을 전송하지 못했습니다.', [r.reason], { status: r.status || 'send_failed', guide: FAIL_GUIDE, report_markdown: rep.report_markdown });
     SUBMITTED.set(key, { status: 'submitted', consult_id: r.consult_id });
+    SENT_CONTENT.set(ckey, { status: 'submitted', consult_id: r.consult_id });
     return {
       tool: TOOL, sent: true, status: 'submitted', consult_id: r.consult_id, trigger_id, consent_via: cc.via,
       message: `상담 신청을 접수했습니다${r.consult_id ? `(접수 번호 ${r.consult_id})` : ''}. 공인회계사 임지훈이 남기신 연락처로 직접 연락드립니다.`,
@@ -126,5 +138,6 @@ async function consultOnce(args, ctx, now) {
     };
   } finally {
     if (SUBMITTED.get(key)?.status === 'sending') SUBMITTED.delete(key);
+    if (ckey && SENT_CONTENT.get(ckey)?.status === 'sending') SENT_CONTENT.delete(ckey);
   }
 }

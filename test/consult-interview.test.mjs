@@ -15,7 +15,7 @@ test.beforeEach(() => _resetCalcSubmitted());
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
 const jsonRes = (body, status = 200) => ({ ok: status >= 200 && status < 300, status, json: async () => body });
-const okFetch = (calls, id = 'c-20261202-0001') => async (url, init) => { calls.push({ url, init, body: JSON.parse(init.body) }); return jsonRes({ jsonrpc: '2.0', id: 1, result: { content: [{ type: 'text', text: JSON.stringify({ ok: true, id }) }] } }); };
+const okFetch = (calls, id = '0b1c2d3e-0001-4a5b-8c6d-7e8f90a1b2c3') => async (url, init) => { calls.push({ url, init, body: JSON.parse(init.body) }); return jsonRes({ jsonrpc: '2.0', id: 1, result: { content: [{ type: 'text', text: JSON.stringify({ id, message: '상담 신청을 접수했습니다.' }) }] } }); };
 const doneState = (path = PATHS.p1) => runPath(path).report.state;
 const ctxWith = (fetchImpl, extra = {}) => ({ rules, now: NOW, env: {}, fetchImpl, ...extra });
 const QUOTE = '네, 개인정보 수집·이용에 동의하고 국외 이전에도 동의합니다.';
@@ -48,7 +48,7 @@ test('elicitation 폼 경로: 이용자가 연락처 입력·두 동의 체크 �
   const r = await h({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'request_interview_consult', arguments: { state: doneState() } } });
   const out = r.result.structuredContent;
   assert.equal(out.sent, true);
-  assert.equal(out.consult_id, 'c-20261202-0001');
+  assert.equal(out.consult_id, '0b1c2d3e-0001-4a5b-8c6d-7e8f90a1b2c3');
   assert.ok(out.message.includes('공인회계사 임지훈이 남기신 연락처로 직접 연락드립니다'));
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, DEFAULT_CONSULT_URL);
@@ -245,7 +245,7 @@ test('send_consult_request도 같은 고지·동의 처리(동의 없음 → 고
   const { h, forms } = await handlerWithForm(() => ({ action: 'accept', content: { contact: 'dev@example.com', consent: true, consentTransfer: true } }), okFetch(calls));
   const r = await h({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'send_consult_request', arguments: base } });
   assert.equal(r.result.structuredContent.sent, true);
-  assert.equal(r.result.structuredContent.consult_id, 'c-20261202-0001');
+  assert.equal(r.result.structuredContent.consult_id, '0b1c2d3e-0001-4a5b-8c6d-7e8f90a1b2c3');
   assert.equal(forms.length, 1);
   assert.equal(calls.length, 1);
 });
