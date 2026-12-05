@@ -5,11 +5,12 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { schema, validate } from '../schema.js';
 import { disclaimer } from '../output.js';
-import { consultEnabled, collectConsent, postConsult, OPERATOR_HEADER, TOPIC_LABELS, consultTitle, consultQuestion, operatorContent, CONSENT_PROPS, FAIL_GUIDE, UNCONFIRMED_REPEAT, newLedger } from '../consult.js';
+import { consultEnabled, collectConsent, postConsult, OPERATOR_HEADER, TOPIC_LABELS, consultTitle, consultQuestion, operatorContent, CONSENT_PROPS, FAIL_GUIDE, UNCONFIRMED_REPEAT, ALREADY_SENDING, newLedger } from '../consult.js';
 import { plan, labelOf, regionOf, regionLabel, REAL_SIDO } from './flow.js';
 import { TREE, respond, resolveState } from './index.js';
 import { normalizeSido } from '../calc/region.js';
 import { consultFeeLine } from './fees.js';
+import { validNow } from '../dates.js';
 
 const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
 export const HEADER = OPERATOR_HEADER;
@@ -88,11 +89,11 @@ export async function requestInterviewConsult(args, ctx) {
   if ('error' in dec) return fail(dec.error, ['직전 응답의 session_id를 넣거나, 서버가 다시 시작됐다면 마지막 state를 함께 넣어 주세요. 둘 다 안 되면 start_interview로 다시 시작해 주세요.']);
   // 같은 인터뷰(세션과 답이 같은 상태)로는 한 번만 접수한다.
   const key = keyOf(JSON.stringify({ sid: dec.state.sid, a: dec.state.a, k: dec.state.k, m: dec.state.m }));
-  if (SUBMITTED.get(key)?.status === 'sending') return fail('이미 전송 중입니다.', ['첫 요청의 접수 결과를 기다려 주세요. 다시 보내지 않았습니다.'], { status: 'already_sending' });
-  if (SUBMITTED.get(key)?.status === 'unconfirmed') return fail('앞선 상담 신청의 접수 여부를 확인하지 못했습니다.', [UNCONFIRMED_REPEAT], { status: 'receipt_unconfirmed', guide: FAIL_GUIDE });
+  if (SUBMITTED.get(key)?.status === 'sending') return fail('이미 전송 중입니다.', [ALREADY_SENDING], { status: 'already_sending' });
+  if (SUBMITTED.get(key)?.status === 'unconfirmed') return fail('앞선 상담 신청이 접수됐는지 확인하지 못했습니다.', [UNCONFIRMED_REPEAT], { status: 'receipt_unconfirmed', guide: FAIL_GUIDE });
   if (SUBMITTED.has(key)) return { tool: TOOL, sent: true, status: 'already_submitted', consult_id: SUBMITTED.get(key)?.consult_id, message: '이 진단서로 이미 상담 신청을 접수했습니다. 다시 보내지 않았습니다. 공인회계사 임지훈이 남기신 연락처로 직접 연락드립니다.', disclaimer: disclaimer(asOf) };
-  const rctx = { rules: ctx.rules, now: ctx.now, env: ctx.env, consultEnabled: true };
-  const p = plan(TREE, dec.state, { rules: ctx.rules, now: ctx.now || new Date() });
+  const rctx = { rules: ctx.rules, now: validNow(ctx.now), env: ctx.env, consultEnabled: true };
+  const p = plan(TREE, dec.state, { rules: ctx.rules, now: validNow(ctx.now) });
   if (p.next) return fail('아직 진단서가 없습니다.', ['남은 질문에 모두 답해 진단서를 받은 뒤 상담을 신청할 수 있습니다.']);
   const rep = respond(dec.state, rctx, 'get_interview_report');
   SUBMITTED.set(key, { status: 'sending' });

@@ -1,7 +1,7 @@
 // @ts-check
 // 모든 도구의 공통 출력 형식(설계서 3.0절)과 고정 면책 문구(7.2절).
 import { RULES_VERSION, basisRef } from './rules.js';
-import { seoulToday } from './dates.js';
+import { seoulToday, validNow } from './dates.js';
 
 /** @param {string} asOf */
 export const disclaimer = asOf =>
@@ -20,7 +20,7 @@ const uniq = a => [...new Set(a)];
  */
 export function buildOutput(p) {
   const warnings = [...(p.warnings || [])];
-  const now = p.now || new Date();
+  const now = validNow(p.now);
   if (seoulToday(now) > '2026-12-31') {
     warnings.push(`규칙 기준일(${p.rules.as_of}) 이후 시행된 개정이 있을 수 있습니다. 최신 법령을 다시 확인하세요.`);
   }

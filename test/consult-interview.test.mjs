@@ -176,7 +176,9 @@ test('원격 오류: 429·5xx·JSON-RPC error·isError·네트워크·15초 시�
     [async () => jsonRes({}, 503), '503'],
     [async () => jsonRes({ jsonrpc: '2.0', id: 1, error: { code: -32000, message: '하루 한도를 넘었습니다' } }), '하루 한도'],
     [async () => jsonRes({ jsonrpc: '2.0', id: 1, result: { isError: true, content: [{ type: 'text', text: 'contact 형식 오류' }] } }), 'contact 형식 오류'],
-    [async () => { throw new Error('ECONNRESET'); }, '연결하지 못했습니다'],
+    // 2차: 원인 코드가 「닿지 않음」인 오류만 전송 실패, 그 밖의 연결 오류는 접수 확인 불가
+    [async () => { throw Object.assign(new TypeError('fetch failed'), { cause: Object.assign(new Error('connect ECONNREFUSED'), { code: 'ECONNREFUSED' }) }); }, '연결하지 못했습니다'],
+    [async () => { throw Object.assign(new TypeError('fetch failed'), { cause: Object.assign(new Error('read ECONNRESET'), { code: 'ECONNRESET' }) }); }, '연결이 중간에 끊겼습니다', 'receipt_unconfirmed'],
     [(url, init) => new Promise((_, rej) => init.signal.addEventListener('abort', () => { const e = new Error('aborted'); e.name = 'AbortError'; rej(e); })), '15초', 'receipt_unconfirmed']
   ];
   for (const [f, want, status = 'send_failed'] of cases) {

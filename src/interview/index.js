@@ -7,6 +7,7 @@ import { encodeState, decodeState } from './state.js';
 import { newSessionId, saveSession, loadSession } from './session.js';
 import { runEngines } from './engines.js';
 import { buildReport } from './report.js';
+import { validNow } from '../dates.js';
 
 export const TREE = loadTree();
 export const TOPICS = ['all', 'reduction', 'conversion', 'devtax'];
@@ -47,7 +48,7 @@ export const reportSchema = schema({
 /** @typedef {{rules:any, now?:Date, env?:Record<string,string|undefined>, consultEnabled?:boolean}} Ctx */
 
 /** @param {Ctx} ctx */
-const full = ctx => ({ rules: ctx.rules, now: ctx.now || new Date(), consultEnabled: ctx.consultEnabled });
+const full = ctx => ({ rules: ctx.rules, now: validNow(ctx.now), consultEnabled: ctx.consultEnabled });
 const EXPECT = { tree_version: TREE.tree_version, rules_version: TREE.rules_version };
 
 /** @param {string} tool @param {Ctx} ctx @param {string} message @param {string[]} fixes @param {string} [code] */

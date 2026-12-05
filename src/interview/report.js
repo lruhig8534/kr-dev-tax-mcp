@@ -274,6 +274,15 @@ export function rateFactsOf(outs) {
 }
 
 /** @param {any} rules @param {string} id @param {string} [article] */
+/** 첫 소득 발생연도 설명: 개인은 달력연도, 법인은 사업연도(종료연도 라벨). 둘을 함께 비교하고 기준이 다르면 둘 다 적는다. @param {any} E */
+const firstIncomeLabel = E => {
+  if (!E.startDate) return String(E.year);
+  const cal = Number(E.startDate.slice(0, 4)), fy = fiscalYearLabel(E.startDate, E.fiscalEnd);
+  const hasInd = E.entities.includes('individual'), hasCorp = E.entities.includes('corporation');
+  if (hasCorp && !hasInd) return String(fy);
+  if (hasCorp && hasInd && fy !== cal) return `개인 ${cal}년, 법인 ${fy}년 종료 사업연도`;
+  return String(cal);
+};
 const ref = (rules, id, article) => { const b = basisRef(rules, id, article); return `${b.law} ${b.article}(시행 ${b.effective || '표시 없음'}, 확인 ${b.checked})`; };
 
 /**
@@ -422,7 +431,7 @@ export function buildReport(tree, state, p, E, ctx) {
     return '';
   };
   if (first) {
-    basisRows.push({ item: '첫 소득 발생연도 가정', result: `첫 소득이 발생한 과세연도를 창업연도(${E.startDate ? (E.entities.length === 1 && E.entities[0] === 'corporation' ? fiscalYearLabel(E.startDate, E.fiscalEnd) : E.startDate.slice(0, 4)) : E.year})로 가정했습니다. 실제 첫 소득 발생연도가 다르면 감면기간도 달라집니다.`, basis: ref(rules, 'B-TLCA6') });
+    basisRows.push({ item: '첫 소득 발생연도 가정', result: `첫 소득이 발생한 과세연도를 창업연도(${firstIncomeLabel(E)})로 가정했습니다. 실제 첫 소득 발생연도가 다르면 감면기간도 달라집니다.`, basis: ref(rules, 'B-TLCA6') });
     basisRows.push({ item: '첫해 기간과 연환산', result: `첫해는 ${E.startDate}부터 해당 과세연도 말까지로 계산했습니다. ${E.entities.includes('individual') ? '개인은 첫해 수입금액을 연환산하지 않았으며, 1년 미만 기간의 연환산 필요 여부는 확인해야 합니다.' : '법인은 첫 사업연도가 1년 미만이면 일수·월수 기준으로 연환산해 비교합니다.'}`, basis: ref(rules, 'B-TLCA6') });
   }
   if (unset) {
@@ -523,8 +532,12 @@ export function buildReport(tree, state, p, E, ctx) {
   const today = seoulToday(ctx.now);
   const fStart = v.start_date ? E.startDate : null;
   const fEntity = ['pre_ind', 'run_ind'].includes(E.situation) ? 'individual' : ['pre_corp', 'run_corp'].includes(E.situation) ? 'corporation' : null;
-  if (fStart && fEntity && (v.stage === 'pre' || fStart.slice(0, 4) === today.slice(0, 4))) {
-    const ff = firstFiling(fEntity, fStart, today, { fiscal_year_end_month: v.fiscal_year_end_month, apply_date: v.apply_date?.length === 7 ? v.apply_date + '-01' : v.apply_date });
+  const ff = fStart && fEntity ? firstFiling(fEntity, fStart, today, { fiscal_year_end_month: v.fiscal_year_end_month, apply_date: v.apply_date?.length === 7 ? v.apply_date + '-01' : v.apply_date }) : null;
+  // 표시: 개업 전이거나, 첫 신고 기한(부가가치세 첫 확정, 간이과세 확정, 종합소득세 또는 법인세) 중 하나라도 오늘 이후이거나,
+  // 간이과세 첫 기한이 지났고 그 기한이 오늘 기준 1년 안일 때
+  const yearAgo = `${Number(today.slice(0, 4)) - 1}${today.slice(4)}`;
+  const showFiling = !!ff && (v.stage === 'pre' || [ff.first_vat, ff.simple, ff.income, ff.corp].some(x => x && x.date >= today) || (!!ff.simple_past && ff.simple.date >= yearAgo));
+  if (ff && showFiling) {
     const FF = tree.report.first_filing;
     const dt = (/** @type {any} */ x) => `${x.date}${x.moved ? FF.moved.replace('{raw}', x.raw) : ''}`;
     const id = fEntity === 'individual' ? 'ACT-FIRST-FILING-IND' : 'ACT-FIRST-FILING-CORP';

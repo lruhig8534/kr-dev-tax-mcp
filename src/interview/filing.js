@@ -32,10 +32,11 @@ export function firstFiling(entity, start, today, options = {}) {
   const s = options.apply_date && options.apply_date < start ? parse(options.apply_date) : opening;
   let S = s, E = halfEnd(s), next = false, pS = s, pE = E;
   let vat = shiftWeekend(add(E, 25));
+  const firstVat = vat;
   while (vat.date < today) { pS = S; pE = E; S = add(E, 1); E = halfEnd(S); vat = shiftWeekend(add(E, 25)); next = true; }
   const y = s.getUTCFullYear();
   /** @type {any} */
-  const out = { entity, S: iso(S), E: iso(E), vat, next };
+  const out = { entity, S: iso(S), E: iso(E), vat, next, first_vat: firstVat };
   if (entity === 'individual') {
     out.year = opening.getUTCFullYear() + 1;
     out.income = shiftWeekend(make(out.year, 5, 31));

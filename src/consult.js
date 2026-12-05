@@ -70,15 +70,58 @@ export const FAIL_GUIDE = `진단서와 진단 기능은 계속 이용하실 수
 한도를 초과했다면 한 시간쯤 뒤에 한 번만 다시 시도해 주세요. 계속 안 되면 개인정보 처리방침(${PRIVACY_URL})에 적힌 문의처(전화 02-2088-2270)로 연락해 주세요.`;
 
 /** 접수 여부를 확인할 수 없을 때(200인데 깨진 응답, 시간 초과)의 안내. 같은 요청을 다시 보내지 않는다. */
-export const UNCONFIRMED_NOTICE = '같은 내용을 다시 보내지 말고 전화 02-2088-2270으로 문의해 주세요.';
-export const UNCONFIRMED_REPEAT = `앞선 요청의 접수 여부를 확인하지 못해 다시 보내지 않았습니다. ${UNCONFIRMED_NOTICE}`;
+export const UNCONFIRMED_NOTICE = '같은 내용을 다시 보내지 마시고 전화 02-2088-2270으로 문의해 주세요.';
+export const UNCONFIRMED_REPEAT = `앞선 요청이 접수됐는지 확인하지 못해 다시 보내지 않았습니다. ${UNCONFIRMED_NOTICE}`;
+export const ALREADY_SENDING = '처음 보낸 요청의 접수 결과를 기다려 주세요. 같은 요청을 다시 보내지 않았습니다.';
+
+/** 계산기 장부 보존 기간(24시간)과 최대 건수 */
+export const CALC_LEDGER_TTL_MS = 24 * 3600000;
+export const CALC_LEDGER_MAX = 500;
 
 /**
  * 같은 요청의 중복 전송을 막는 장부(프로세스 메모리 기준).
  * 상태: sending(전송 중), submitted(접수됨), unconfirmed(접수 확인 불가). 명백한 실패는 기록하지 않아 다시 시도할 수 있다.
- * @returns {Map<string, {status:'sending'|'submitted'|'unconfirmed', consult_id?:string|null}>}
+ * 보존 기간이 지난 항목은 없는 것으로 보고, 최대 건수를 넘으면 오래된 것부터 지운다. now는 밀리초(시험에서 주입).
+ * @param {{ttlMs?:number, max?:number}} [opt]
  */
-export const newLedger = () => new Map();
+export function newLedger({ ttlMs = CALC_LEDGER_TTL_MS, max = CALC_LEDGER_MAX } = {}) {
+  /** @type {Map<string, {v:{status:'sending'|'submitted'|'unconfirmed', consult_id?:string|null}, t:number}>} */
+  const m = new Map();
+  const prune = (/** @type {number} */ now) => {
+    for (const [k, e] of m) if (now - e.t > ttlMs) m.delete(k);
+    while (m.size > max) m.delete(/** @type {string} */ (m.keys().next().value));
+  };
+  return {
+    /** @param {string} k @param {number} [now] */
+    get(k, now = Date.now()) { const e = m.get(k); if (!e) return undefined; if (now - e.t > ttlMs) { m.delete(k); return undefined; } return e.v; },
+    /** @param {string} k @param {number} [now] */
+    has(k, now = Date.now()) { return this.get(k, now) !== undefined; },
+    /** @param {string} k @param {{status:'sending'|'submitted'|'unconfirmed', consult_id?:string|null}} v @param {number} [now] */
+    set(k, v, now = Date.now()) { m.delete(k); m.set(k, { v, t: now }); prune(now); },
+    /** @param {string} k */
+    delete(k) { return m.delete(k); },
+    clear() { m.clear(); },
+    get size() { return m.size; }
+  };
+}
+
+/** 장부 키용 연락처 정규화: 이메일은 앞뒤 공백 제거와 소문자, 전화번호는 숫자만 @param {string} c */
+export const normalizeContact = c => { const t = String(c || '').trim(); return t.includes('@') ? t.toLowerCase() : t.replace(/\D/g, ''); };
+
+/** 요청이 서버에 닿지 않은 것이 분명한 오류 코드(연결 거부, DNS, 경로 없음, 연결 시간 초과, 주소 오류, TLS 인증서 오류) */
+const NOT_REACHED = new Set(['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'ENETUNREACH', 'EHOSTUNREACH', 'UND_ERR_CONNECT_TIMEOUT', 'ERR_INVALID_URL', 'CERT_HAS_EXPIRED', 'UNABLE_TO_VERIFY_LEAF_SIGNATURE', 'DEPTH_ZERO_SELF_SIGNED_CERT', 'SELF_SIGNED_CERT_IN_CHAIN', 'UNABLE_TO_GET_ISSUER_CERT_LOCALLY', 'ERR_TLS_CERT_ALTNAME_INVALID']);
+/**
+ * Node fetch(undici) 오류는 TypeError('fetch failed')이고 원인은 err.cause.code(여러 주소면 AggregateError의 errors[].code)에 있다.
+ * 원인이 모두 「닿지 않음」 코드일 때만 미전송으로 본다. 그 밖(ECONNRESET, UND_ERR_SOCKET, 원인 없는 오류)은 접수 여부를 알 수 없다.
+ * @param {any} e
+ */
+export function notReached(e) {
+  const c = e?.cause;
+  if (c?.message === 'bad port') return true;
+  const codes = [e?.code, c?.code, ...(Array.isArray(c?.errors) ? c.errors.map((/** @type {any} */ x) => x?.code) : [])].filter(Boolean);
+  if (Array.isArray(c?.errors) && c.errors.length) return c.errors.every((/** @type {any} */ x) => NOT_REACHED.has(x?.code));
+  return codes.length > 0 && codes.every(x => NOT_REACHED.has(x));
+}
 /** @param {any} v */
 export const hashKey = v => createHash('sha256').update(JSON.stringify(v)).digest('hex');
 
@@ -137,13 +180,15 @@ export async function postConsult(a, ctx) {
       return { ok: false, reason: `상담 접수 서버가 요청을 받지 않았습니다(${String(txt || '오류').slice(0, 200)}).` };
     }
     if (j?.jsonrpc !== '2.0' || j.id !== body.id || !r || typeof r !== 'object' || !Array.isArray(r.content) || !r.content.length || !r.content.every(x => x && typeof x.type === 'string' && (x.type !== 'text' || typeof x.text === 'string')) || (r.isError !== undefined && r.isError !== false)) {
-      return { ok: false, status: 'receipt_unconfirmed', reason: `접수 확인 불가: 상담 서버의 응답으로 접수 여부를 확인할 수 없습니다. ${UNCONFIRMED_NOTICE}` };
+      return { ok: false, status: 'receipt_unconfirmed', reason: `접수 확인 불가: 상담 서버의 응답으로는 접수됐는지 확인할 수 없습니다. ${UNCONFIRMED_NOTICE}` };
     }
     return { ok: true, consult_id: extractId(r) };
   } catch (e) {
     // 시간 초과는 서버가 이미 받았을 수 있어 접수 확인 불가로 본다.
-    if (e && /** @type {any} */ (e).name === 'AbortError') return { ok: false, status: 'receipt_unconfirmed', reason: `상담 접수 서버가 15초 안에 응답하지 않아 접수 여부를 확인할 수 없습니다. ${UNCONFIRMED_NOTICE}` };
-    return { ok: false, reason: '상담 접수 서버에 연결하지 못했습니다.' };
+    if (e && /** @type {any} */ (e).name === 'AbortError') return { ok: false, status: 'receipt_unconfirmed', reason: `상담 접수 서버가 15초 안에 응답하지 않았습니다. 접수됐는지 확인할 수 없습니다. ${UNCONFIRMED_NOTICE}` };
+    // 서버에 닿지 않은 것이 분명할 때만 다시 시도할 수 있는 실패로 본다.
+    if (notReached(e)) return { ok: false, reason: '상담 접수 서버에 연결하지 못했습니다.' };
+    return { ok: false, status: 'receipt_unconfirmed', reason: `상담 접수 서버와 연결이 중간에 끊겼습니다. 접수됐는지 확인할 수 없습니다. ${UNCONFIRMED_NOTICE}` };
   } finally {
     clearTimeout(t);
   }
@@ -216,7 +261,7 @@ export const _resetCalcSubmitted = () => CALC_SENT.clear();
 /**
  * 계산기용 상담 전송(send_consult_request).
  * @param {any} args
- * @param {{env:Record<string,string|undefined>, fetchImpl?:typeof fetch, asOf:string, elicit?:(p:any)=>Promise<any>, protocolVersion?:string, timeoutMs?:number}} ctx
+ * @param {{env:Record<string,string|undefined>, fetchImpl?:typeof fetch, asOf:string, elicit?:(p:any)=>Promise<any>, protocolVersion?:string, timeoutMs?:number, clock?:()=>number}} ctx
  */
 export async function sendConsult(args, ctx) {
   const fail = (/** @type {string[]} */ fixes, /** @type {any} */ extra = {}) => ({ error: { message: '상담 전송을 하지 않았습니다.', fixes }, sent: false, ...extra, disclaimer: disclaimer(ctx.asOf) });
@@ -230,12 +275,13 @@ export async function sendConsult(args, ctx) {
   }
   const source = args.trigger_id || 'DEV-MCP-DEVTAX';
   // 같은 내용·연락처·출처로는 한 번만 보낸다.
-  const key = hashKey({ content: String(args.content).trim(), contact: cc.contact, source });
-  const prev = CALC_SENT.get(key);
-  if (prev?.status === 'sending') return fail(['첫 요청의 접수 결과를 기다려 주세요. 다시 보내지 않았습니다.'], { status: 'already_sending' });
+  const clock = () => (typeof ctx.clock === 'function' ? ctx.clock() : Date.now());
+  const key = hashKey({ content: String(args.content).trim(), contact: normalizeContact(cc.contact), source });
+  const prev = CALC_SENT.get(key, clock());
+  if (prev?.status === 'sending') return fail([ALREADY_SENDING], { status: 'already_sending' });
   if (prev?.status === 'unconfirmed') return fail([UNCONFIRMED_REPEAT], { status: 'receipt_unconfirmed', guide: FAIL_GUIDE });
-  if (prev?.status === 'submitted') return { sent: true, status: 'already_submitted', consult_id: prev.consult_id, message: '이 내용으로 이미 상담 요청을 접수했습니다. 다시 보내지 않았습니다. 공인회계사 임지훈이 남기신 연락처로 직접 연락드립니다.', disclaimer: disclaimer(ctx.asOf) };
-  CALC_SENT.set(key, { status: 'sending' });
+  if (prev?.status === 'submitted') return { sent: true, status: 'already_submitted', consult_id: prev.consult_id, message: '같은 내용의 상담 요청이 이미 접수되어 다시 보내지 않았습니다. 공인회계사 임지훈이 남기신 연락처로 직접 연락드립니다.', disclaimer: disclaimer(ctx.asOf) };
+  CALC_SENT.set(key, { status: 'sending' }, clock());
   const topic = { 'DEV-MCP-REDUCTION': 'reduction', 'DEV-MCP-CONVERSION': 'conversion', 'DEV-MCP-DEVTAX': 'devtax' }[source];
   const trigger_id = consultTitle(topic);
   const content = operatorContent(OPERATOR_HEADER + '\n\n[이용자 요청]\n', consultQuestion(args.content),
@@ -245,12 +291,12 @@ export async function sendConsult(args, ctx) {
   try {
     r = await postConsult({ content, contact: cc.contact, name: cc.name, trigger_id }, ctx);
   } finally {
-    if (CALC_SENT.get(key)?.status === 'sending') CALC_SENT.delete(key);
+    if (CALC_SENT.get(key, clock())?.status === 'sending') CALC_SENT.delete(key);
   }
   if (!r.ok) {
-    if (r.status === 'receipt_unconfirmed') CALC_SENT.set(key, { status: 'unconfirmed' });
+    if (r.status === 'receipt_unconfirmed') CALC_SENT.set(key, { status: 'unconfirmed' }, clock());
     return fail([r.reason], { status: r.status || 'send_failed', guide: FAIL_GUIDE });
   }
-  CALC_SENT.set(key, { status: 'submitted', consult_id: r.consult_id });
+  CALC_SENT.set(key, { status: 'submitted', consult_id: r.consult_id }, clock());
   return { sent: true, status: 'submitted', consult_id: r.consult_id, message: '상담 요청을 접수했습니다. 공인회계사 임지훈이 남기신 연락처로 직접 연락드립니다.', disclaimer: disclaimer(ctx.asOf) };
 }

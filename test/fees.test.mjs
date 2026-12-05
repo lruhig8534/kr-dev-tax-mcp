@@ -86,7 +86,7 @@ test('매출 모름(첫해 아님): 구간 계산 없이 「개인 월 8만원�
   const f = r.report.consult.fees;
   assert.equal(f.monthly, null);
   assert.equal(f.settlement, null);
-  assert.deepEqual(f.lines, ['지금 계약하시면 월 기장료는 직전 사업연도 매출로 정합니다(개인 월 8만원부터, 부가가치세 별도)', C.consult_fees.scope, C.consult_fees.filing_only.line, '재무 대시보드는 선택 사항이며 월 5만원이 추가됩니다.', '직원 수·사업장 추가 등 가산 항목과 전체 요금: https://insight.by' + 'ndtax.com/pricing']);
+  assert.deepEqual(f.lines, ['지금 계약하시면 직전 사업연도 매출을 기준으로 월 기장료를 정합니다(개인 월 8만원부터, 부가가치세 별도)', C.consult_fees.scope, C.consult_fees.filing_only.line, '재무 대시보드는 선택 사항이며 월 5만원이 추가됩니다.', '직원 수·사업장 추가 등 가산 항목과 전체 요금: https://insight.by' + 'ndtax.com/pricing']);
   assert.equal(f.footnote, null); // 개인 예정이면 자산 별도 협의 각주 없음
   assert.ok(!six(r).includes('결산·세무조정료'));
 });
@@ -95,7 +95,7 @@ test('운영 중 매출: 현재 계약분 계산 없이 내년 1월 구간 안�
   const r = run(Q.Q3);
   const f = r.report.consult.fees;
   assert.equal(f.entity, 'individual');
-  assert.equal(f.lines[0], '지금 계약하시면 월 기장료는 직전 사업연도 매출로 정합니다(개인 월 8만원부터, 부가가치세 별도)');
+  assert.equal(f.lines[0], '지금 계약하시면 직전 사업연도 매출을 기준으로 월 기장료를 정합니다(개인 월 8만원부터, 부가가치세 별도)');
   assert.equal(settleLine(f), '결산·세무조정료(연 1회): 예상 770,000원. 해당 사업연도 확정 매출로 정하며 계약 전에 산식과 예상 금액을 안내합니다.');
   assert.equal(f.first_year, false);
 });
@@ -217,9 +217,9 @@ test('상담 전송 본문에 월 기장료 구간 한 줄이 들어간다', asy
   const state = run(Q.Q2).state;
   await requestInterviewConsult({ state, contact: 'dev@example.com', consent: true, consentTransfer: true, consent_quote: '네, 개인정보 수집·이용에 동의하고 국외 이전에도 동의합니다.' }, { rules, now: NOW, env: {}, fetchImpl });
   const body = calls[0].params.arguments.content;
-  assert.ok(body.includes('[요금 구간] 지금 계약하시면 월 기장료는 직전 사업연도 매출로 정합니다(법인 월 15만원부터, 부가가치세 별도)'), body);
+  assert.ok(body.includes('[요금 구간] 지금 계약하시면 직전 사업연도 매출을 기준으로 월 기장료를 정합니다(법인 월 15만원부터, 부가가치세 별도)'), body);
   // 매출을 모르면 시작 금액 줄
   _resetSubmitted();
   await requestInterviewConsult({ state: run({ ...Q.Q4, G3: { start_date: '2025-02-03' } }).state, contact: 'dev@example.com', consent: true, consentTransfer: true, consent_quote: '네, 개인정보 수집·이용에 동의하고 국외 이전에도 동의합니다.' }, { rules, now: NOW, env: {}, fetchImpl });
-  assert.ok(calls[1].params.arguments.content.includes('[요금 구간] 지금 계약하시면 월 기장료는 직전 사업연도 매출로 정합니다(개인 월 8만원부터, 부가가치세 별도)'));
+  assert.ok(calls[1].params.arguments.content.includes('[요금 구간] 지금 계약하시면 직전 사업연도 매출을 기준으로 월 기장료를 정합니다(개인 월 8만원부터, 부가가치세 별도)'));
 });

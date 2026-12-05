@@ -11,7 +11,10 @@ const KST_OFFSET_MS = 9 * 3600000;
  * Asia/Seoul 기준 오늘(YYYY-MM-DD). 「오늘·올해」 계산은 모두 이 함수를 쓴다. 테스트는 now로 시각을 넣는다.
  * @param {Date} [now]
  */
-export const seoulToday = (now = new Date()) => iso(new Date(+now + KST_OFFSET_MS));
+export const seoulToday = now => iso(new Date(+validNow(now) + KST_OFFSET_MS));
+
+/** 유효한 Date가 아니면(null·잘못된 Date·다른 값) 현재 시각 @param {any} now @returns {Date} */
+export const validNow = now => (now instanceof Date && Number.isFinite(+now) ? now : new Date());
 
 /** Asia/Seoul 기준 올해 @param {Date} [now] */
 export const seoulYear = now => Number(seoulToday(now).slice(0, 4));
@@ -20,7 +23,11 @@ export const seoulYear = now => Number(seoulToday(now).slice(0, 4));
  * 사업연도 라벨. 사업연도 종료일이 속한 연도(종료월 12면 달력연도).
  * @param {string} isoDate YYYY-MM-DD @param {number} [fye] 사업연도 종료월(기본 12)
  */
-export const fiscalYearLabel = (isoDate, fye = 12) => Number(isoDate.slice(0, 4)) + (Number(isoDate.slice(5, 7)) > fye ? 1 : 0);
+export function fiscalYearLabel(isoDate, fye = 12) {
+  if (typeof isoDate !== 'string' || !parseDate(isoDate)) throw new RangeError(`사업연도 라벨: 날짜가 올바르지 않습니다(${String(isoDate)}).`);
+  const m = Number.isInteger(fye) && fye >= 1 && fye <= 12 ? fye : 12;
+  return Number(isoDate.slice(0, 4)) + (Number(isoDate.slice(5, 7)) > m ? 1 : 0);
+}
 
 /**
  * YYYY-MM-DD 형식과 실존 날짜를 검사한다. 잘못이면 null.

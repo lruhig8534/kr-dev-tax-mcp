@@ -3,7 +3,7 @@ import { ventureAlternative } from './venture.js';
 // 1번 도구 check_startup_tax_reduction: 조세특례제한법 제6조 창업중소기업 세액감면 판정.
 import { schema, validate } from '../schema.js';
 import { table, val, basisRef } from '../rules.js';
-import { parseDate, iso, addDays, addYears, addMonths, ageAt, daysInclusive, won, seoulToday } from '../dates.js';
+import { parseDate, iso, addDays, addYears, addMonths, ageAt, daysInclusive, won, seoulToday, validNow } from '../dates.js';
 import { classifyRegion, normalizeSido, REGION_LABELS } from '../calc/region.js';
 import { incomeTax, individualMinTax } from '../calc/income-tax.js';
 import { corpTax, reduceWithMinTax } from '../calc/corp-tax.js';
@@ -195,14 +195,14 @@ export function checkStartupTaxReduction(args, ctx) {
   if (errors.length) return buildError(TOOL, rules, errors);
 
   const a = args;
-  const now = ctx.now || new Date();
+  const now = validNow(ctx.now);
   const todayIso = seoulToday(now);
   const assumptions = [], warnings = [], unverified = [], nextQ = [];
   let needsReview = false;
   const echo = { ...a }; delete echo.birth_date;
   const basis = [['B-TLCA6', '제6조제1항'], 'B-TLCA-D5', 'B-TLCA132'];
   const out = (/** @type {any} */ o) => {
-    const va = ventureAlternative(a, ctx.now || new Date(), o.result?.years || o.result?.scenarios?.[0]?.years || []);
+    const va = ventureAlternative(a, now, o.result?.years || o.result?.scenarios?.[0]?.years || []);
     o.result.venture_alternative = va;
     unverified.push(...va.unverified); assumptions.push(...va.assumptions);
     if (a.venture_confirm_date?.length === 7) assumptions.push('벤처기업 확인일을 해당 월 1일로 가정했습니다.');

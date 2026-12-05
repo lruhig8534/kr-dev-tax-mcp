@@ -57,9 +57,9 @@ test('1. 계산기 상담: 접수 확인 불가·시간 초과는 다시 보내�
     const b = await sendConsult(args, calcCtx(async () => { calls++; return response(success); }));
     assert.equal(calls, 1);
     assert.equal(b.sent, false); assert.equal(b.status, 'receipt_unconfirmed');
-    assert.match(b.error.fixes.join(''), /다시 보내지 말고.*02-2088-2270/);
+    assert.match(b.error.fixes.join(''), /다시 보내지 마시고.*02-2088-2270/);
   }
-  for (const bad of [async () => response({}, 400), async () => response({}, 503), async () => { throw new Error('ECONNREFUSED'); }]) {
+  for (const bad of [async () => response({}, 400), async () => response({}, 503), async () => { throw Object.assign(new TypeError('fetch failed'), { cause: Object.assign(new Error('connect ECONNREFUSED'), { code: 'ECONNREFUSED' }) }); }]) {
     _resetCalcSubmitted();
     const args = { content: '상담 요청', ...consent };
     assert.equal((await sendConsult(args, calcCtx(bad))).status, 'send_failed');
@@ -75,11 +75,11 @@ test('2. 인터뷰 상담: 200인데 깨진 응답·시간 초과면 잠금을 �
     const args = { state: runPath(Q.Q2).report.state, ...consent };
     const a = await requestInterviewConsult(args, intCtx(async (u, i) => { calls++; return bad(u, i); }));
     assert.equal(a.sent, false); assert.equal(a.status, 'receipt_unconfirmed');
-    assert.match(a.error.fixes.join(''), /다시 보내지 말고.*02-2088-2270/);
+    assert.match(a.error.fixes.join(''), /다시 보내지 마시고.*02-2088-2270/);
     const b = await requestInterviewConsult(args, intCtx(async () => { calls++; return response(success); }));
     assert.equal(calls, 1);
     assert.equal(b.sent, false); assert.equal(b.status, 'receipt_unconfirmed');
-    assert.match(b.error.fixes.join(''), /다시 보내지 말고.*02-2088-2270/);
+    assert.match(b.error.fixes.join(''), /다시 보내지 마시고.*02-2088-2270/);
   }
 });
 
@@ -100,7 +100,7 @@ test('2. 인터뷰 상담: 4xx·전송 전 오류는 잠금을 풀어 다시 시
 test('2. postConsult: 시간 초과는 접수 확인 불가로 돌려준다', async () => {
   const r = await postConsult({ content: '상담', contact: 'dev@example.com' }, { env: {}, fetchImpl: hang, timeoutMs: 20 });
   assert.equal(r.ok, false); assert.equal(r.status, 'receipt_unconfirmed');
-  assert.match(r.reason, /15초.*다시 보내지 말고.*02-2088-2270/);
+  assert.match(r.reason, /15초.*다시 보내지 마시고.*02-2088-2270/);
 });
 
 // ---------- 3. 결산월을 감면 계산에도 전달 ----------
@@ -161,9 +161,10 @@ test('4. 법인이 첫 확정신고 기한을 넘기면 다음 예정 기간을 
   assert.match(t, /2026-07-01~2026-09-30/);
   assert.match(t, /2026-02-10~2026-06-30/);
   assert.match(t, /150,000,000원 이상이면 2026-10-26.*예정신고/);
+  // 2차: 법령 문언대로 「징수할 금액이 … 미만이면 징수하지 않습니다」
   assert.match(t, /예정고지/);
   assert.match(t, /50%/);
-  assert.match(t, /500,000원 미만이면 고지하지 않습니다/);
+  assert.match(t, /징수할 금액이 500,000원 미만이면 징수하지 않습니다/);
   assert.match(t, /시행령 제90조제4항/);
   // 예정 기간 문장은 앞 문장과 띄어 쓴다(첫 과세기간 예정신고 문장 포함).
   assert.match(t, /입니다\. 그 전에 예정 기간/);

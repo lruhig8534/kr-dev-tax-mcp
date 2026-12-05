@@ -84,7 +84,7 @@ test('6. Promise.all 동시 전송은 한 번만 호출하고 두 번째는 이�
 test('6. 전송 실패·동의 거부 시 예약 해제되어 다시 시도 가능',async()=>{
   for(const refusal of [false,true]) {
     _resetSubmitted(); const args={state:done(),...consent};
-    const fail=await requestInterviewConsult({...args,...(refusal?{consent:false}:{})},ctx(async()=>{throw Error('실패');}));
+    const fail=await requestInterviewConsult({...args,...(refusal?{consent:false}:{})},ctx(async()=>{throw Object.assign(new TypeError('fetch failed'),{cause:Object.assign(Error('connect ECONNREFUSED'),{code:'ECONNREFUSED'})});}));
     assert.equal(fail.sent,false);
     assert.equal((await requestInterviewConsult(args,ctx(async()=>response(success)))).status,'submitted');
   }
