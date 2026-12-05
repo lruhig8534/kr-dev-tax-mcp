@@ -30,14 +30,22 @@ export function consultQuestion(message) {
   return !text || /^(?:잘\s*)?(?:모르겠(?:어)?요|모릅니다|모름|없(?:어)?요|없습니다|없음|잘\s*모르겠습니다|모르겠습니다|몰라요|잘\s*몰라요|추가\s*질문\s*없(?:음|습니다|어요)?|unknown|none)[.!?。\s]*$/i.test(text) ? '추가 질문 없음' : text;
 }
 
-/** 기준 줄 등 필수 정보는 보존하고 이용자 자유 입력만 남은 길이에 맞춘다. */
-export function operatorContent(before, question, after) {
-  const head = clip(before), tail = mask(after);
-  const room = Math.max(0, 2000 - head.length - tail.length);
-  const q = mask(question);
-  const shortened = q.length > room ? q.slice(0, Math.max(0, room - 8)) + '(이하 생략)' : q;
-  return clip(head + shortened + tail);
+/**
+ * 2,000자 안에 맞춘다. 기준 줄(basis: 기준일·버전·출처)을 먼저 확보하고, 남은 길이를 앞부분(before), 뒷부분(after), 이용자 질문(question) 순으로 나눈다.
+ * 넘치는 부분은 「(이하 생략)」으로 줄인다. 출력 순서는 before + question + after + basis.
+ * @param {string} before @param {string} question @param {string} after @param {string} [basis]
+ */
+export function operatorContent(before, question, after, basis = '') {
+  const CUT = '(이하 생략)';
+  const fit = (/** @type {string} */ t, /** @type {number} */ room) => (t.length <= room ? t : room <= CUT.length ? '' : t.slice(0, room - CUT.length) + CUT);
+  const b = mask(basis).slice(0, CONTENT_MAX);
+  let room = CONTENT_MAX - b.length;
+  const head = fit(mask(before), room); room -= head.length;
+  const tail = fit(mask(after), room); room -= tail.length;
+  const q = fit(mask(question), room);
+  return head + q + tail + b;
 }
+const CONTENT_MAX = 2000;
 
 export const TRIGGER_IDS = ['DEV-MCP-REDUCTION', 'DEV-MCP-CONVERSION', 'DEV-MCP-DEVTAX'];
 
@@ -75,7 +83,7 @@ export const UNCONFIRMED_REPEAT = `앞선 요청이 접수됐는지 확인하지
 export const ALREADY_SENDING = '처음 보낸 요청의 접수 결과를 기다려 주세요. 같은 요청을 다시 보내지 않았습니다.';
 
 /** 장부가 가득 찼을 때(전송 중·확인 불가 기록만 남음) 새 요청을 보내지 않는 안내 */
-export const LEDGER_FULL = '지금은 처리 중인 상담 요청이 많아 새 요청을 보내지 않았습니다. 잠시 뒤 다시 시도하거나 전화 02-2088-2270으로 문의해 주세요.';
+export const LEDGER_FULL = '지금은 처리 중인 상담 요청이 많아 새 요청을 보내지 않았습니다. 잠시 뒤 다시 시도하거나 02-2088-2270으로 전화해 주세요.';
 
 /** 장부 보존 기간(24시간)과 최대 건수(계산기·인터뷰 장부가 각각) */
 export const CALC_LEDGER_TTL_MS = 24 * 3600000;
@@ -84,9 +92,8 @@ export const CALC_LEDGER_MAX = 500;
 /**
  * 같은 요청의 중복 전송을 막는 장부(프로세스 메모리 기준, 재시작하면 사라진다).
  * 상태: sending(전송 중), submitted(접수됨), unconfirmed(접수 확인 불가). 명백한 실패는 기록하지 않아 다시 시도할 수 있다.
- * 기록 시각부터 ttlMs가 지나면(경과 시간 > ttlMs) 만료로 본다. 새 키를 넣을 때 한도가 차 있으면 만료 항목을 먼저 지우고,
- * 그래도 차 있으면 가장 오래된 submitted 항목만 지운다. sending·unconfirmed는 만료 전에는 지우지 않으며,
- * 지울 수 있는 항목이 없으면 set이 false를 돌려준다(호출자는 새 요청을 보내지 않는다). now는 밀리초(시험에서 주입).
+ * 기록 시각부터 ttlMs가 지나면(경과 시간 > ttlMs) 만료로 본다. 새 키를 넣을 때 만료 항목을 먼저 지우고,
+ * 그래도 한도가 차 있으면 set이 false를 돌려준다(호출자는 새 요청을 보내지 않는다). 만료 전 기록은 상태와 관계없이 지우지 않는다. now는 밀리초(시험에서 주입).
  * @param {{ttlMs?:number, max?:number}} [opt]
  */
 export function newLedger({ ttlMs = CALC_LEDGER_TTL_MS, max = CALC_LEDGER_MAX } = {}) {
@@ -99,14 +106,10 @@ export function newLedger({ ttlMs = CALC_LEDGER_TTL_MS, max = CALC_LEDGER_MAX } 
     get(k, now = Date.now()) { const e = m.get(k); if (!e) return undefined; if (now - e.t > ttlMs) { m.delete(k); return undefined; } return e.v; },
     /** @param {string} k @param {number} [now] */
     has(k, now = Date.now()) { return this.get(k, now) !== undefined; },
-    /** 있는 키는 상태만 바꾼다. 새 키는 자리가 있을 때만 넣는다. @param {string} k @param {Entry} v @param {number} [now] @returns {boolean} */
+    /** 있는 키는 상태만 바꾼다. 새 키는 만료 정리 뒤 자리가 있을 때만 넣는다(만료 전 기록은 상태와 관계없이 지우지 않는다). @param {string} k @param {Entry} v @param {number} [now] @returns {boolean} */
     set(k, v, now = Date.now()) {
       expire(now);
-      if (!m.has(k) && m.size >= max) {
-        const old = [...m].find(([, e]) => e.v.status === 'submitted');
-        if (!old) return false;
-        m.delete(old[0]);
-      }
+      if (!m.has(k) && m.size >= max) return false;
       m.delete(k); m.set(k, { v, t: now });
       return true;
     },
@@ -156,7 +159,7 @@ const consentProps = {
 };
 
 export const consultSchema = schema({
-  content: { type: 'string', minLength: 1, maxLength: 2000, description: '상담 내용(2,000자 이하). 주민등록번호·사업자등록번호·전화번호·이메일·생년월일 형태는 전송 전에 가립니다.' },
+  content: { type: 'string', minLength: 1, maxLength: 2000, description: '상담 내용은 2,000자 이하로 입력합니다. 주민등록번호·사업자등록번호·전화번호·이메일·생년월일 형태는 전송 전에 가립니다.' },
   ...consentProps,
   trigger_id: { type: 'string', enum: TRIGGER_IDS, description: '어느 도구 결과에서 이어진 상담인지' }
 }, ['content']);
@@ -170,6 +173,18 @@ export function clip(s) {
   const tail = '\n(이하 생략)';
   return m.slice(0, 2000 - tail.length) + tail;
 }
+
+/**
+ * 상담 접수 서버 계약(서버 코드: startup-guide worker src/index.js의 createWorker·rpc·call·intakeSave를 읽어 정함).
+ * 저장 전 실패가 확실한 HTTP 상태: 400(본문 읽기 실패), 403(허용되지 않은 origin), 404(경로), 405(메서드), 413(본문 크기), 415(content-type), 429(앞단 한도).
+ * 저장 전 JSON-RPC 오류: -32700(JSON 구문), -32600(요청 형식), -32601(메서드), -32602(인자).
+ * 도구 결과 isError 중 저장 전이 확실한 것은 호출 한도 문구(MCP_LIMIT_TEXT)뿐이다. 그 밖의 isError는 입력 검증 실패와 저장(DB) 오류가 같은 문구라 구분할 수 없다.
+ * 성공: result.content[0].text = JSON.stringify({ id: crypto.randomUUID(), message }).
+ */
+const PRE_SAVE_HTTP = new Set([400, 403, 404, 405, 413, 415, 429]);
+const PRE_SAVE_RPC = new Set([-32700, -32600, -32601, -32602]);
+const MCP_LIMIT_TEXT = '잠시 후 다시 시도하거나 웹 페이지(https://insight.byndtax.com/startup-guide/)의 상담 신청을 이용해 주세요';
+export const CONSULT_OFF = '상담 전송 기능이 꺼져 있어 보내지 않았습니다.';
 
 /**
  * 원격 접수 서버에 request_consult를 보낸다. 예외를 던지지 않는다.
@@ -188,25 +203,40 @@ export async function postConsult(a, ctx) {
   const t = setTimeout(() => ac.abort(), ctx.timeoutMs ?? CONSULT_TIMEOUT_MS);
   try {
     // 리다이렉트는 따라가지 않는다(manual). 첫 서버가 POST를 이미 받았으므로 3xx는 접수 확인 불가로 본다.
+    if (!consultEnabled(ctx.env)) return { ok: false, status: 'consult_disabled', reason: CONSULT_OFF };
     const res = await f(url, { method: 'POST', redirect: 'manual', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify(body), signal: ac.signal });
-    if (res.type === 'opaqueredirect' || (res.status >= 300 && res.status < 400)) return { ok: false, status: 'receipt_unconfirmed', reason: `상담 접수 서버가 다른 주소로 안내하는 응답(${res.status || 'redirect'})을 돌려줬습니다. 접수됐는지 확인할 수 없습니다. ${UNCONFIRMED_NOTICE}` };
+    const unsure = (/** @type {string} */ why) => ({ ok: /** @type {false} */ (false), status: 'receipt_unconfirmed', reason: `${why} ${UNCONFIRMED_NOTICE}` });
+    if (res.type === 'opaqueredirect' || (res.status >= 300 && res.status < 400)) return unsure(`상담 접수 서버에서 다른 주소로 안내하는 응답(${res.status || 'redirect'})이 왔습니다. 접수 여부는 확인할 수 없습니다.`);
     if (res.status === 429) return { ok: false, reason: '상담 접수 한도를 넘었습니다(429).' };
-    // 5xx·408(요청 시간 초과)·409(충돌, 이미 있는 요청일 수 있음)는 서버가 저장한 뒤 오류를 냈을 수 있어 접수 확인 불가로 본다.
-    if (res.status >= 500 || res.status === 408 || res.status === 409) return { ok: false, status: 'receipt_unconfirmed', reason: `상담 접수 서버가 오류(${res.status})를 돌려줬습니다. 접수됐는지 확인할 수 없습니다. ${UNCONFIRMED_NOTICE}` };
-    if (!res.ok) return { ok: false, reason: `상담 접수 서버가 오류(${res.status})를 돌려줬습니다.` };
+    // 서버 코드상 저장 전에 반환하는 HTTP 오류만 다시 시도할 수 있다(그 밖의 4xx·5xx는 접수 확인 불가).
+    if (!res.ok) return PRE_SAVE_HTTP.has(res.status) ? { ok: false, reason: `상담 접수 서버가 오류(${res.status})를 돌려줬습니다.` } : unsure(`상담 접수 서버에서 오류 응답(${res.status})이 왔습니다. 접수 여부는 확인할 수 없습니다.`);
     /** @type {any} */
     let j = null;
     try { j = typeof res.json === 'function' ? await res.json() : null; } catch { j = null; }
-    if (j && j.error) return { ok: false, reason: `상담 접수 서버가 요청을 받지 않았습니다(${String(j.error.message || j.error.code || '오류').slice(0, 200)}).` };
-    const r = j && j.result;
-    if (r && r.isError === true) {
-      const txt = r.content?.[0]?.text;
-      return { ok: false, reason: `상담 접수 서버가 요청을 받지 않았습니다(${String(txt || '오류').slice(0, 200)}).` };
+    const RECEIPT_BAD = '접수 확인 불가: 상담 서버의 응답으로는 접수됐는지 확인할 수 없습니다.';
+    // 1) JSON-RPC 틀: 버전 2.0, id 일치(구문 오류 -32700만 id null), result와 error 중 하나만
+    if (!j || typeof j !== 'object' || Array.isArray(j) || j.jsonrpc !== '2.0' || ('result' in j) === ('error' in j)) return unsure(RECEIPT_BAD);
+    if ('error' in j) {
+      const e = j.error, code = e && typeof e === 'object' ? e.code : undefined;
+      const idOk = j.id === body.id || (code === -32700 && j.id === null);
+      // 서버가 요청을 해석하기 전에 돌려주는 JSON-RPC 오류만 저장 전 실패로 본다.
+      if (idOk && Number.isInteger(code) && PRE_SAVE_RPC.has(code) && typeof e.message === 'string') return { ok: false, reason: `상담 접수 서버가 요청을 받지 않았습니다(${String(e.message).slice(0, 200)}).` };
+      return unsure(RECEIPT_BAD);
     }
-    if (j?.jsonrpc !== '2.0' || j.id !== body.id || !r || typeof r !== 'object' || !Array.isArray(r.content) || !r.content.length || !r.content.every(x => x && typeof x.type === 'string' && (x.type !== 'text' || typeof x.text === 'string')) || (r.isError !== undefined && r.isError !== false)) {
-      return { ok: false, status: 'receipt_unconfirmed', reason: `접수 확인 불가: 상담 서버의 응답으로는 접수됐는지 확인할 수 없습니다. ${UNCONFIRMED_NOTICE}` };
-    }
-    return { ok: true, consult_id: extractId(r) };
+    if (j.id !== body.id) return unsure(RECEIPT_BAD);
+    const r = j.result;
+    if (!r || typeof r !== 'object' || !Array.isArray(r.content) || r.content.length !== 1 || r.content[0]?.type !== 'text' || typeof r.content[0].text !== 'string') return unsure(RECEIPT_BAD);
+    const txt = r.content[0].text;
+    // 2) 도구 오류: 호출 한도(저장 전)만 다시 시도 가능. 그 밖의 isError는 저장 단계 오류일 수 있다.
+    if (r.isError === true) return txt === MCP_LIMIT_TEXT ? { ok: false, reason: `상담 접수 서버가 요청을 받지 않았습니다(${txt.slice(0, 200)}).` } : unsure(RECEIPT_BAD);
+    if (r.isError !== undefined && r.isError !== false) return unsure(RECEIPT_BAD);
+    // 3) 성공: 텍스트가 JSON이고 접수 번호(id)가 서버 형식(영문·숫자·_- 1~100자)일 때만
+    /** @type {any} */
+    let v = null;
+    try { v = JSON.parse(txt); } catch { v = null; }
+    const id = v && typeof v === 'object' && !Array.isArray(v) ? v.id : undefined;
+    if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{1,100}$/.test(id)) return unsure(RECEIPT_BAD);
+    return { ok: true, consult_id: id };
   } catch (e) {
     // 시간 초과는 서버가 이미 받았을 수 있어 접수 확인 불가로 본다.
     if (e && /** @type {any} */ (e).name === 'AbortError') return { ok: false, status: 'receipt_unconfirmed', reason: `상담 접수 서버가 15초 안에 응답하지 않았습니다. 접수됐는지 확인할 수 없습니다. ${UNCONFIRMED_NOTICE}` };
@@ -216,21 +246,6 @@ export async function postConsult(a, ctx) {
   } finally {
     clearTimeout(t);
   }
-}
-
-/** 접수 결과에서 접수 id를 찾는다 @param {any} r */
-function extractId(r) {
-  if (!r) return null;
-  const pick = (/** @type {any} */ o) => o && (o.consult_id || o.request_id || o.id || o.receipt_id);
-  const sc = pick(r.structuredContent);
-  if (sc) return String(sc);
-  const txt = r.content?.[0]?.text;
-  if (typeof txt === 'string') {
-    try { const v = pick(JSON.parse(txt)); if (v) return String(v); } catch { /* 문장 응답 */ }
-    const m = /([A-Za-z0-9]{4,}-[A-Za-z0-9-]{3,}|[0-9a-f]{8,})/.exec(txt);
-    if (m) return m[1];
-  }
-  return null;
 }
 
 /**
@@ -299,18 +314,20 @@ export async function sendConsult(args, ctx) {
     return fail([cc.message], { status: cc.status, ...(cc.notice ? { notice: cc.notice } : {}) });
   }
   const source = args.trigger_id || 'DEV-MCP-DEVTAX';
-  // 같은 내용·연락처·출처로는 한 번만 보낸다.
+  const topic = { 'DEV-MCP-REDUCTION': 'reduction', 'DEV-MCP-CONVERSION': 'conversion', 'DEV-MCP-DEVTAX': 'devtax' }[source];
+  const trigger_id = consultTitle(topic);
+  // 폼에서 추가로 적은 질문(cc.message)도 본문에 넣는다.
+  const question = consultQuestion(args.content) + (cc.message ? `\n- 폼에 적은 추가 질문: ${cc.message}` : '');
+  const content = clip(operatorContent(OPERATOR_HEADER + '\n\n[이용자 요청]\n', question, '',
+    `\n\n[기준] 규칙 기준일 ${ctx.asOf}, ${pkg.name} ${pkg.version}, 계산기 상담(인터뷰 문항 없음), 출처 코드 ${source}`));
+  // 같은 송신본(가림·절단 뒤)·연락처·출처로는 한 번만 보낸다.
   const clock = () => (typeof ctx.clock === 'function' ? ctx.clock() : Date.now());
-  const key = hashKey({ content: String(args.content).trim(), contact: normalizeContact(cc.contact), source });
+  const key = hashKey({ content, contact: normalizeContact(cc.contact), source });
   const prev = CALC_SENT.get(key, clock());
   if (prev?.status === 'sending') return fail([ALREADY_SENDING], { status: 'already_sending' });
   if (prev?.status === 'unconfirmed') return fail([UNCONFIRMED_REPEAT], { status: 'receipt_unconfirmed', guide: FAIL_GUIDE });
   if (prev?.status === 'submitted') return { sent: true, status: 'already_submitted', consult_id: prev.consult_id, message: '같은 내용의 상담 요청이 이미 접수되어 다시 보내지 않았습니다. 공인회계사 임지훈이 남기신 연락처로 직접 연락드립니다.', disclaimer: disclaimer(ctx.asOf) };
   if (!CALC_SENT.set(key, { status: 'sending' }, clock())) return fail([LEDGER_FULL], { status: 'busy' });
-  const topic = { 'DEV-MCP-REDUCTION': 'reduction', 'DEV-MCP-CONVERSION': 'conversion', 'DEV-MCP-DEVTAX': 'devtax' }[source];
-  const trigger_id = consultTitle(topic);
-  const content = operatorContent(OPERATOR_HEADER + '\n\n[이용자 요청]\n', consultQuestion(args.content),
-    `\n\n[기준] 규칙 기준일 ${ctx.asOf}, ${pkg.name} ${pkg.version}, 계산기 상담(인터뷰 문항 없음), 출처 코드 ${source}`);
   /** @type {Awaited<ReturnType<typeof postConsult>>} */
   let r;
   try {

@@ -57,20 +57,18 @@ test('1. 상담 POST는 리다이렉트를 따라가지 않고(manual), 3xx는 �
 });
 
 // ---------- 2. 장부 용량 ----------
-test('2. 장부: 한도가 차면 만료·접수 완료 항목만 지우고, 전송 중·확인 불가는 24시간 전에는 지우지 않으며 새 요청을 거절한다', () => {
+test('2. 장부: 만료 전 기록은 상태와 관계없이 지우지 않고(4차), 차 있으면 새 요청을 거절한다', () => {
   const L = newLedger({ ttlMs: 1000, max: 3 });
   assert.equal(L.set('s1', { status: 'sending' }, 0), true);
   assert.equal(L.set('u1', { status: 'unconfirmed' }, 0), true);
   assert.equal(L.set('ok1', { status: 'submitted' }, 0), true);
-  assert.equal(L.set('n1', { status: 'sending' }, 10), true); // ok1을 지우고 들어간다
-  assert.equal(L.get('ok1', 10), undefined);
-  assert.equal(L.get('s1', 10)?.status, 'sending');
-  assert.equal(L.set('n2', { status: 'sending' }, 20), false); // 지울 수 있는 항목이 없다
+  assert.equal(L.set('n1', { status: 'sending' }, 10), false); // 접수 완료 기록도 지우지 않는다
+  assert.equal(L.get('ok1', 10)?.status, 'submitted');
   assert.equal(L.sizeAt(20), 3);
   assert.equal(L.set('s1', { status: 'submitted' }, 20), true); // 있는 키의 상태 변경은 허용
   // 정확히 TTL이 지나는 순간까지 남고, 넘으면 만료
   assert.equal(L.get('u1', 1000)?.status, 'unconfirmed');
-  assert.equal(L.sizeAt(1001), 2);
+  assert.equal(L.sizeAt(1001), 1); // s1(20에 갱신)만 남음
   assert.equal(L.set('n3', { status: 'sending' }, 1001), true);
 });
 
@@ -83,7 +81,7 @@ test('2. 계산기: 장부가 전송 중·확인 불가로 가득 차면 보내�
   const r = await sendConsult({ content: '새 상담', ...consent }, calcCtx(async () => { calls++; return okRes(); }));
   assert.equal(calls, 0);
   assert.equal(r.sent, false); assert.equal(r.status, 'busy');
-  assert.match(r.error.fixes[0], /잠시 뒤 다시 시도하거나 전화 02-2088-2270/);
+  assert.match(r.error.fixes[0], /잠시 뒤 다시 시도하거나 02-2088-2270으로 전화해 주세요/);
   _resetCalcSubmitted();
 });
 
@@ -101,12 +99,12 @@ test('2. 인터뷰: 장부가 가득 차면 보내지 않는다', async () => {
 test('2. README: 두 상담 도구가 각각 최대 500건', () => {
   const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
   assert.match(readme, /각각 최대 500건/);
-  assert.match(readme, /다시 시작하면 기록이 사라집니다/);
+  assert.match(readme, /서버를 다시 시작하면 사라집니다/);
 });
 
 // ---------- 3. HTTP 상태 분류 ----------
-test('3. 5xx·408·409는 접수 확인 불가(다시 보내지 않음), 400·401·403·404·413·425·429는 다시 시도 가능', async () => {
-  for (const status of [500, 502, 503, 504, 408, 409]) {
+test('3. 5xx·408·409·401·425는 접수 확인 불가(다시 보내지 않음), 서버 계약상 저장 전인 400·403·404·413·429는 다시 시도 가능', async () => {
+  for (const status of [500, 502, 503, 504, 408, 409, 401, 425]) {
     _resetCalcSubmitted();
     const args = { content: `상담 ${status}`, ...consent };
     const a = await sendConsult(args, calcCtx(async () => new Response('', { status })));
@@ -114,7 +112,7 @@ test('3. 5xx·408·409는 접수 확인 불가(다시 보내지 않음), 400·40
     assert.match(a.error.fixes[0], new RegExp(`\\(${status}\\)`));
     assert.equal((await sendConsult(args, calcCtx(async () => okRes()))).status, 'receipt_unconfirmed');
   }
-  for (const status of [400, 401, 403, 404, 413, 425, 429]) {
+  for (const status of [400, 403, 404, 413, 429]) {
     _resetCalcSubmitted();
     const args = { content: `상담 ${status}`, ...consent };
     assert.equal((await sendConsult(args, calcCtx(async () => new Response('', { status })))).status, 'send_failed', String(status));

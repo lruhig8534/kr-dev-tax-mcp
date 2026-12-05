@@ -14,7 +14,7 @@ const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url),
 const ON = { KR_DEV_TAX_CONSULT: 'on', KR_DEV_TAX_CONSULT_URL: 'https://example.invalid/mcp' };
 // 2026-12-02: 도구 방식 전송에는 이용자 동의 원문(consent_quote)이 필요하다.
 const good = { content: '법인 전환 상담을 원합니다. 전화 010-1234-5678, 사업자 123-45-67890', contact: 'dev@example.com', consent: true, consentTransfer: true, consent_quote: '네, 두 가지 모두 동의합니다', trigger_id: 'DEV-MCP-CONVERSION' };
-const mockFetch = (calls, ok = true) => async (url, init) => { calls.push({ url, init }); return { ok, status: ok ? 200 : 500, json: async () => ({ jsonrpc: '2.0', id: 1, result: { content: [{ type: 'text', text: '접수했습니다.' }] } }) }; };
+const mockFetch = (calls, ok = true) => async (url, init) => { calls.push({ url, init }); return { ok, status: ok ? 200 : 500, json: async () => ({ jsonrpc: '2.0', id: 1, result: { content: [{ type: 'text', text: JSON.stringify({ id: 'c-20261205-0101', message: '상담 신청을 접수했습니다.' }) }] } }) }; };
 
 test('기본값은 켬(2026-12-02 사용자 결정): 환경변수 없으면 도구 8개, off면 6개이고 전송 시도 없음', async () => {
   assert.equal(consultEnabled({}), true);

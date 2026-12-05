@@ -70,9 +70,10 @@ export function buildConsultContent(rep, vars, message, rules) {
   const source = `DEV-MCP-INTERVIEW-${v.topic || 'all'}`;
   const basis = `\n\n[기준] 규칙 기준일 ${rules.as_of}, ${pkg.name} ${pkg.version}, 인터뷰 ${rep.asked_count}문항, 출처 코드 ${source}`;
   // 질문을 앞에 배치하면서도 길이 초과 시 기준·요금·확인 항목을 보존한다.
-  const rest = '\n' + lines.slice(requestEnd).join('\n') + basis;
+  // 기준 줄은 따로 넘겨 먼저 확보한다(길이가 넘쳐도 잘리지 않음).
+  const rest = '\n' + lines.slice(requestEnd).join('\n');
   const before = lines.slice(0, requestEnd).join('\n') + '\n- 추가 질문: ';
-  return operatorContent(before, question, rest);
+  return operatorContent(before, question, rest, basis);
 }
 
 /**
@@ -105,7 +106,7 @@ async function consultOnce(args, ctx, now) {
   const p = plan(TREE, dec.state, { rules: ctx.rules, now });
   if (p.next) return fail('아직 진단서가 없습니다.', ['남은 질문에 모두 답해 진단서를 받은 뒤 상담을 신청할 수 있습니다.']);
   const rep = respond(dec.state, rctx, 'get_interview_report');
-  if (!SUBMITTED.set(key, { status: 'sending' })) return fail('상담 신청을 보내지 않았습니다.', [LEDGER_FULL], { status: 'busy' });
+  if (!SUBMITTED.set(key, { status: 'sending' })) return fail('상담 신청 미전송', [LEDGER_FULL], { status: 'busy' });
   try {
     const cc = await collectConsent(args, ctx, '이 진단서를 공인회계사 임지훈에게 보내 상담을 신청합니다. 아래 안내를 확인하시고 연락처를 입력해 주세요.');
     if (!cc.ok) {

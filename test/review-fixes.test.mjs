@@ -10,7 +10,7 @@ import { requestInterviewConsult, _resetSubmitted } from '../src/interview/consu
 import { postConsult, sendConsult, _resetCalcSubmitted } from '../src/consult.js';
 const consent = { contact:'dev@example.com', consent:true, consentTransfer:true, consent_quote:'두 동의에 각각 동의합니다.' };
 const response = body => ({ ok:true, status:200, json:async()=>body });
-const success = { jsonrpc:'2.0', id:1, result:{ content:[{type:'text',text:'접수했습니다.'}] } };
+const success = { jsonrpc:'2.0', id:1, result:{ content:[{type:'text',text:JSON.stringify({id:'c-1',message:'상담 신청을 접수했습니다.'})}] } };
 const done = () => runPath(Q.Q2).report.state;
 const ctx = fetchImpl => ({rules, now:NOW, env:{}, fetchImpl});
 const action = r => r.report.actions.find(a => a.id.startsWith('ACT-FIRST-FILING'))?.text;

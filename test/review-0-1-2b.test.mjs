@@ -134,11 +134,12 @@ test('A4. 장부: 24시간 보존, 최대 건수를 넘으면 오래된 것부�
   L.set('a', { status: 'submitted' }, 0);
   assert.equal(L.get('a', 999)?.status, 'submitted');
   assert.equal(L.get('a', 1001), undefined);
-  // 3차: 한도를 넘으면 접수 완료 항목 중 오래된 것부터 지운다(전송 중·확인 불가는 보존, 2·3차 시험 참고)
-  for (const k of ['b', 'c', 'd', 'e']) L.set(k, { status: 'submitted' }, 2000);
+  // 4차: 만료 전 기록은 상태와 관계없이 지우지 않고, 차 있으면 새 키를 받지 않는다
+  const res = ['b', 'c', 'd', 'e'].map(k => L.set(k, { status: 'submitted' }, 2000));
+  assert.deepEqual(res, [true, true, true, false]);
   assert.equal(L.sizeAt(2000), 3);
-  assert.equal(L.get('b', 2000), undefined);
-  assert.equal(L.get('e', 2000)?.status, 'submitted');
+  assert.equal(L.get('b', 2000)?.status, 'submitted');
+  assert.equal(L.get('e', 2000), undefined);
 });
 
 test('A4. 계산기: 연락처 표기만 다른 같은 요청은 다시 보내지 않고, 24시간이 지나면 새 요청으로 본다', async () => {
