@@ -3,7 +3,7 @@ import { ventureAlternative } from './venture.js';
 // 1번 도구 check_startup_tax_reduction: 조세특례제한법 제6조 창업중소기업 세액감면 판정.
 import { schema, validate } from '../schema.js';
 import { table, val, basisRef } from '../rules.js';
-import { parseDate, iso, addDays, addYears, addMonths, ageAt, daysInclusive, won, seoulToday, validNow } from '../dates.js';
+import { parseDate, iso, addDays, addYears, addMonths, ageAt, daysInclusive, won, seoulToday, validNow, isBadNow } from '../dates.js';
 import { classifyRegion, normalizeSido, REGION_LABELS } from '../calc/region.js';
 import { incomeTax, individualMinTax } from '../calc/income-tax.js';
 import { corpTax, reduceWithMinTax } from '../calc/corp-tax.js';
@@ -209,7 +209,7 @@ export function checkStartupTaxReduction(args, ctx) {
     if (va.available === 'no') warnings.push('이 경우에는 벤처확인 감면(제6조②)이 해당하지 않습니다.');
     if (va.available === 'conditional' && ['unknown','planned',undefined].includes(a.venture_confirmed)) nextQ.push(`벤처기업 확인을 ${va.deadline}까지 받을 수 있나요?`);
     return buildOutput({
-    tool: TOOL, rules, inputs: echo, trigger_id: 'DEV-MCP-REDUCTION', consult_enabled: ctx.consultEnabled, now,
+    tool: TOOL, rules, inputs: echo, trigger_id: 'DEV-MCP-REDUCTION', consult_enabled: ctx.consultEnabled, now, now_replaced: isBadNow(ctx.now),
     ...o,
     assumptions, unverified, next_questions: nextQ, basis: [...(o.basis || basis), 'B-TLCA6-2','B-TLCAD5-4','B-TLCA132-4'],
     warnings: [...warnings, ...(o.warnings || [])]

@@ -7,7 +7,7 @@ import { encodeState, decodeState } from './state.js';
 import { newSessionId, saveSession, loadSession } from './session.js';
 import { runEngines } from './engines.js';
 import { buildReport } from './report.js';
-import { validNow } from '../dates.js';
+import { validNow, isBadNow } from '../dates.js';
 
 export const TREE = loadTree();
 export const TOPICS = ['all', 'reduction', 'conversion', 'devtax'];
@@ -48,7 +48,18 @@ export const reportSchema = schema({
 /** @typedef {{rules:any, now?:Date, env?:Record<string,string|undefined>, consultEnabled?:boolean}} Ctx */
 
 /** @param {Ctx} ctx */
-const full = ctx => ({ rules: ctx.rules, now: validNow(ctx.now), consultEnabled: ctx.consultEnabled });
+const FIXED = Symbol('fixed-now');
+/**
+ * 요청 기준 시각을 한 번만 정한다(이미 정한 ctx면 그대로 돌려준다). 잘못된 now는 현재 시각으로 대체하고 now_replaced로 표시한다.
+ * @param {any} ctx @returns {any}
+ */
+const full = ctx => {
+  if (ctx[FIXED]) return ctx;
+  const raw = ctx.now;
+  return { ...ctx, rules: ctx.rules, now: validNow(raw), consultEnabled: ctx.consultEnabled, now_replaced: isBadNow(raw), [FIXED]: true };
+};
+/** @param {any} fc */
+const nowFlag = fc => (fc.now_replaced ? { now_replaced: true } : {});
 const EXPECT = { tree_version: TREE.tree_version, rules_version: TREE.rules_version };
 
 /** @param {string} tool @param {Ctx} ctx @param {string} message @param {string[]} fixes @param {string} [code] */
@@ -87,7 +98,7 @@ export function respond(state, ctx, tool, extra = {}) {
   if (!state.sid) state.sid = newSessionId();
   saveSession(state.sid, state);
   const p = plan(TREE, state, fc);
-  if (!p.next) return reportResponse(state, ctx, tool, p, extra);
+  if (!p.next) return reportResponse(state, fc, tool, p, extra);
   const q = presentQuestion(TREE, p.next.id, p.next.d);
   // 남은 질문 수는 상한 기준으로 센다(조건부 질문이 나타나도 늘지 않고, 답할 때마다 1씩 준다).
   const remainingMax = Math.max(1, p.max - state.k.length);
@@ -99,6 +110,7 @@ export function respond(state, ctx, tool, extra = {}) {
     progress: `${state.k.length + 1}/${p.max}`,
     progress_detail: { asked: state.k.length, max: p.max, remaining_estimate: remainingMax, remaining_now: p.remaining.length },
     ...extra,
+    ...nowFlag(fc),
     agent_note: `${extra.midpoint_summary ? `${TREE.agent_notes.midpoint} ` : ''}${TREE.agent_notes.question} ${TREE.session_note}`,
     state: encodeState(state, ctx.env)
   };
@@ -123,6 +135,7 @@ function reportResponse(state, ctx, tool, p, extra) {
     dropped_questions: p.dropped.map((/** @type {any} */ x) => x.id),
     asked_count: state.k.length,
     ...extra,
+    ...nowFlag(fc),
     agent_note: `${TREE.agent_notes.report} ${TREE.report.confirm_agent_note} ${TREE.session_note}`,
     session_id: state.sid,
     state: encodeState(state, ctx.env),
@@ -199,7 +212,8 @@ export function newState(args, ctx) {
 }
 
 /** @param {any} args @param {Ctx} ctx */
-export function startInterview(args, ctx) {
+export function startInterview(args, ctx0) {
+  const ctx = full(ctx0);
   const TOOL = 'start_interview';
   const errors = validate(args, startSchema);
   if (errors.length) return fail(TOOL, ctx, '입력값을 확인해 주세요.', errors);
@@ -214,7 +228,8 @@ export function startInterview(args, ctx) {
 }
 
 /** @param {any} args @param {Ctx} ctx */
-export function answerInterview(args, ctx) {
+export function answerInterview(args, ctx0) {
+  const ctx = full(ctx0);
   const TOOL = 'answer_interview';
   const errors = validate(args, answerSchema);
   if (errors.length) return fail(TOOL, ctx, '입력값을 확인해 주세요.', errors);
@@ -232,7 +247,8 @@ export function answerInterview(args, ctx) {
 }
 
 /** @param {any} args @param {Ctx} ctx */
-export function getInterviewReport(args, ctx) {
+export function getInterviewReport(args, ctx0) {
+  const ctx = full(ctx0);
   const TOOL = 'get_interview_report';
   const errors = validate(args, reportSchema);
   if (errors.length) return fail(TOOL, ctx, '입력값을 확인해 주세요.', errors);
@@ -279,7 +295,8 @@ export function formSchema(fields, protocolVersion) {
  * 이용자가 거절·취소하거나 클라이언트가 오류를 내면 그 시점 state로 도구 방식 질문을 돌려준다.
  * @param {any} args @param {Ctx} ctx @param {(params:any)=>Promise<any>} elicit @param {string} protocolVersion
  */
-export async function startInterviewWithElicitation(args, ctx, elicit, protocolVersion) {
+export async function startInterviewWithElicitation(args, ctx0, elicit, protocolVersion) {
+  const ctx = full(ctx0);
   const TOOL = 'start_interview';
   const errors = validate(args, startSchema);
   if (errors.length) return fail(TOOL, ctx, '입력값을 확인해 주세요.', errors);

@@ -164,7 +164,7 @@ test('중복 방지: 같은 state로 성공 뒤 다시 요청하면 「이미 �
   // 실패한 요청은 접수로 기록하지 않는다
   _resetSubmitted();
   const st2 = runPath(PATHS.p3).report.state;
-  const f = await requestInterviewConsult({ state: st2, ...consentArgs }, ctxWith(async () => jsonRes({}, 500)));
+  const f = await requestInterviewConsult({ state: st2, ...consentArgs }, ctxWith(async () => jsonRes({}, 400))); // 3차: 5xx는 접수 확인 불가라 400으로 시험
   assert.equal(f.sent, false);
   const g = await requestInterviewConsult({ state: st2, ...consentArgs }, ctxWith(okFetch(calls)));
   assert.equal(g.status, 'submitted');
@@ -173,7 +173,7 @@ test('중복 방지: 같은 state로 성공 뒤 다시 요청하면 「이미 �
 test('원격 오류: 429·5xx·JSON-RPC error·isError·네트워크·15초 시간 제한 → 전송 실패를 알리고 진단서·문의처·재시도 자제 안내', async () => {
   const cases = [
     [async () => jsonRes({}, 429), '429'],
-    [async () => jsonRes({}, 503), '503'],
+    [async () => jsonRes({}, 503), '503', 'receipt_unconfirmed'], // 3차: 5xx는 저장 뒤 오류일 수 있어 접수 확인 불가
     [async () => jsonRes({ jsonrpc: '2.0', id: 1, error: { code: -32000, message: '하루 한도를 넘었습니다' } }), '하루 한도'],
     [async () => jsonRes({ jsonrpc: '2.0', id: 1, result: { isError: true, content: [{ type: 'text', text: 'contact 형식 오류' }] } }), 'contact 형식 오류'],
     // 2차: 원인 코드가 「닿지 않음」인 오류만 전송 실패, 그 밖의 연결 오류는 접수 확인 불가

@@ -1,7 +1,7 @@
 // @ts-check
 // 진단서(4절 7칸 고정 형식). 숫자·비율·연도·조문·판정은 엔진 출력에서만 가져온다.
 import { val, basisRef } from '../rules.js';
-import { won, seoulToday, seoulYear, fiscalYearLabel } from '../dates.js';
+import { won, seoulToday, seoulYear, fiscalYearLabel, oneYearBefore } from '../dates.js';
 import { disclaimer } from '../output.js';
 import { labelOf } from './flow.js';
 import { feeBlock, firstMonthItems, demoLine, situationLine } from './fees.js';
@@ -280,7 +280,7 @@ const firstIncomeLabel = E => {
   const cal = Number(E.startDate.slice(0, 4)), fy = fiscalYearLabel(E.startDate, E.fiscalEnd);
   const hasInd = E.entities.includes('individual'), hasCorp = E.entities.includes('corporation');
   if (hasCorp && !hasInd) return String(fy);
-  if (hasCorp && hasInd && fy !== cal) return `개인 ${cal}년, 법인 ${fy}년 종료 사업연도`;
+  if (hasCorp && hasInd && fy !== cal) return `개인 ${cal}년, 법인 ${fy}년에 끝나는 사업연도`;
   return String(cal);
 };
 const ref = (rules, id, article) => { const b = basisRef(rules, id, article); return `${b.law} ${b.article}(시행 ${b.effective || '표시 없음'}, 확인 ${b.checked})`; };
@@ -535,7 +535,8 @@ export function buildReport(tree, state, p, E, ctx) {
   const ff = fStart && fEntity ? firstFiling(fEntity, fStart, today, { fiscal_year_end_month: v.fiscal_year_end_month, apply_date: v.apply_date?.length === 7 ? v.apply_date + '-01' : v.apply_date }) : null;
   // 표시: 개업 전이거나, 첫 신고 기한(부가가치세 첫 확정, 간이과세 확정, 종합소득세 또는 법인세) 중 하나라도 오늘 이후이거나,
   // 간이과세 첫 기한이 지났고 그 기한이 오늘 기준 1년 안일 때
-  const yearAgo = `${Number(today.slice(0, 4)) - 1}${today.slice(4)}`;
+  // 「1년 안」은 달력 기준 1년 전 같은 날(없으면 그 달 말일)부터 오늘까지
+  const yearAgo = oneYearBefore(today);
   const showFiling = !!ff && (v.stage === 'pre' || [ff.first_vat, ff.simple, ff.income, ff.corp].some(x => x && x.date >= today) || (!!ff.simple_past && ff.simple.date >= yearAgo));
   if (ff && showFiling) {
     const FF = tree.report.first_filing;

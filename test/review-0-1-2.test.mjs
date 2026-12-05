@@ -59,7 +59,7 @@ test('1. 계산기 상담: 접수 확인 불가·시간 초과는 다시 보내�
     assert.equal(b.sent, false); assert.equal(b.status, 'receipt_unconfirmed');
     assert.match(b.error.fixes.join(''), /다시 보내지 마시고.*02-2088-2270/);
   }
-  for (const bad of [async () => response({}, 400), async () => response({}, 503), async () => { throw Object.assign(new TypeError('fetch failed'), { cause: Object.assign(new Error('connect ECONNREFUSED'), { code: 'ECONNREFUSED' }) }); }]) {
+  for (const bad of [async () => response({}, 400), async () => response({}, 404), async () => { throw Object.assign(new TypeError('fetch failed'), { cause: Object.assign(new Error('connect ECONNREFUSED'), { code: 'ECONNREFUSED' }) }); }]) {
     _resetCalcSubmitted();
     const args = { content: '상담 요청', ...consent };
     assert.equal((await sendConsult(args, calcCtx(bad))).status, 'send_failed');

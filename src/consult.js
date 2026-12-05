@@ -74,39 +74,59 @@ export const UNCONFIRMED_NOTICE = '같은 내용을 다시 보내지 마시고 �
 export const UNCONFIRMED_REPEAT = `앞선 요청이 접수됐는지 확인하지 못해 다시 보내지 않았습니다. ${UNCONFIRMED_NOTICE}`;
 export const ALREADY_SENDING = '처음 보낸 요청의 접수 결과를 기다려 주세요. 같은 요청을 다시 보내지 않았습니다.';
 
-/** 계산기 장부 보존 기간(24시간)과 최대 건수 */
+/** 장부가 가득 찼을 때(전송 중·확인 불가 기록만 남음) 새 요청을 보내지 않는 안내 */
+export const LEDGER_FULL = '지금은 처리 중인 상담 요청이 많아 새 요청을 보내지 않았습니다. 잠시 뒤 다시 시도하거나 전화 02-2088-2270으로 문의해 주세요.';
+
+/** 장부 보존 기간(24시간)과 최대 건수(계산기·인터뷰 장부가 각각) */
 export const CALC_LEDGER_TTL_MS = 24 * 3600000;
 export const CALC_LEDGER_MAX = 500;
 
 /**
- * 같은 요청의 중복 전송을 막는 장부(프로세스 메모리 기준).
+ * 같은 요청의 중복 전송을 막는 장부(프로세스 메모리 기준, 재시작하면 사라진다).
  * 상태: sending(전송 중), submitted(접수됨), unconfirmed(접수 확인 불가). 명백한 실패는 기록하지 않아 다시 시도할 수 있다.
- * 보존 기간이 지난 항목은 없는 것으로 보고, 최대 건수를 넘으면 오래된 것부터 지운다. now는 밀리초(시험에서 주입).
+ * 기록 시각부터 ttlMs가 지나면(경과 시간 > ttlMs) 만료로 본다. 새 키를 넣을 때 한도가 차 있으면 만료 항목을 먼저 지우고,
+ * 그래도 차 있으면 가장 오래된 submitted 항목만 지운다. sending·unconfirmed는 만료 전에는 지우지 않으며,
+ * 지울 수 있는 항목이 없으면 set이 false를 돌려준다(호출자는 새 요청을 보내지 않는다). now는 밀리초(시험에서 주입).
  * @param {{ttlMs?:number, max?:number}} [opt]
  */
 export function newLedger({ ttlMs = CALC_LEDGER_TTL_MS, max = CALC_LEDGER_MAX } = {}) {
-  /** @type {Map<string, {v:{status:'sending'|'submitted'|'unconfirmed', consult_id?:string|null}, t:number}>} */
+  /** @typedef {{status:'sending'|'submitted'|'unconfirmed', consult_id?:string|null}} Entry */
+  /** @type {Map<string, {v:Entry, t:number}>} */
   const m = new Map();
-  const prune = (/** @type {number} */ now) => {
-    for (const [k, e] of m) if (now - e.t > ttlMs) m.delete(k);
-    while (m.size > max) m.delete(/** @type {string} */ (m.keys().next().value));
-  };
+  const expire = (/** @type {number} */ now) => { for (const [k, e] of m) if (now - e.t > ttlMs) m.delete(k); };
   return {
     /** @param {string} k @param {number} [now] */
     get(k, now = Date.now()) { const e = m.get(k); if (!e) return undefined; if (now - e.t > ttlMs) { m.delete(k); return undefined; } return e.v; },
     /** @param {string} k @param {number} [now] */
     has(k, now = Date.now()) { return this.get(k, now) !== undefined; },
-    /** @param {string} k @param {{status:'sending'|'submitted'|'unconfirmed', consult_id?:string|null}} v @param {number} [now] */
-    set(k, v, now = Date.now()) { m.delete(k); m.set(k, { v, t: now }); prune(now); },
+    /** 있는 키는 상태만 바꾼다. 새 키는 자리가 있을 때만 넣는다. @param {string} k @param {Entry} v @param {number} [now] @returns {boolean} */
+    set(k, v, now = Date.now()) {
+      expire(now);
+      if (!m.has(k) && m.size >= max) {
+        const old = [...m].find(([, e]) => e.v.status === 'submitted');
+        if (!old) return false;
+        m.delete(old[0]);
+      }
+      m.delete(k); m.set(k, { v, t: now });
+      return true;
+    },
     /** @param {string} k */
     delete(k) { return m.delete(k); },
     clear() { m.clear(); },
-    get size() { return m.size; }
+    /** 만료 항목을 정리한 뒤의 건수 @param {number} [now] */
+    sizeAt(now = Date.now()) { expire(now); return m.size; }
   };
 }
 
 /** 장부 키용 연락처 정규화: 이메일은 앞뒤 공백 제거와 소문자, 전화번호는 숫자만 @param {string} c */
-export const normalizeContact = c => { const t = String(c || '').trim(); return t.includes('@') ? t.toLowerCase() : t.replace(/\D/g, ''); };
+export const normalizeContact = c => {
+  const t = String(c || '').trim();
+  if (t.includes('@')) return t.toLowerCase();
+  const d = t.replace(/\D/g, '');
+  // 국제 표기(+82, (+82), 82로 시작)는 국내 번호로 바꾼다. 국내 번호는 0이나 1(대표번호)로 시작하므로 82로 시작하지 않는다.
+  if (d.startsWith('82')) { const rest = d.slice(2); return rest.startsWith('0') ? rest : `0${rest}`; }
+  return d;
+};
 
 /** 요청이 서버에 닿지 않은 것이 분명한 오류 코드(연결 거부, DNS, 경로 없음, 연결 시간 초과, 주소 오류, TLS 인증서 오류) */
 const NOT_REACHED = new Set(['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'ENETUNREACH', 'EHOSTUNREACH', 'UND_ERR_CONNECT_TIMEOUT', 'ERR_INVALID_URL', 'CERT_HAS_EXPIRED', 'UNABLE_TO_VERIFY_LEAF_SIGNATURE', 'DEPTH_ZERO_SELF_SIGNED_CERT', 'SELF_SIGNED_CERT_IN_CHAIN', 'UNABLE_TO_GET_ISSUER_CERT_LOCALLY', 'ERR_TLS_CERT_ALTNAME_INVALID']);
@@ -117,10 +137,10 @@ const NOT_REACHED = new Set(['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'ENETUNRE
  */
 export function notReached(e) {
   const c = e?.cause;
-  if (c?.message === 'bad port') return true;
-  const codes = [e?.code, c?.code, ...(Array.isArray(c?.errors) ? c.errors.map((/** @type {any} */ x) => x?.code) : [])].filter(Boolean);
-  if (Array.isArray(c?.errors) && c.errors.length) return c.errors.every((/** @type {any} */ x) => NOT_REACHED.has(x?.code));
-  return codes.length > 0 && codes.every(x => NOT_REACHED.has(x));
+  const errs = Array.isArray(c?.errors) ? c.errors : [];
+  // 「bad port」(fetch가 막는 포트, 연결 전 거절)는 코드가 없어 같은 목록 판정용 이름을 붙인다.
+  const codes = [e?.code, c?.code, c?.message === 'bad port' ? 'BAD_PORT' : null, ...errs.map((/** @type {any} */ x) => x?.code || 'NO_CODE')].filter(Boolean);
+  return codes.length > 0 && codes.every(x => x === 'BAD_PORT' || NOT_REACHED.has(x));
 }
 /** @param {any} v */
 export const hashKey = v => createHash('sha256').update(JSON.stringify(v)).digest('hex');
@@ -136,7 +156,7 @@ const consentProps = {
 };
 
 export const consultSchema = schema({
-  content: { type: 'string', minLength: 1, maxLength: 2000, description: '상담 내용(2,000자 이하). 주민등록번호·사업자등록번호·전화번호는 전송 전에 가립니다.' },
+  content: { type: 'string', minLength: 1, maxLength: 2000, description: '상담 내용(2,000자 이하). 주민등록번호·사업자등록번호·전화번호·이메일·생년월일 형태는 전송 전에 가립니다.' },
   ...consentProps,
   trigger_id: { type: 'string', enum: TRIGGER_IDS, description: '어느 도구 결과에서 이어진 상담인지' }
 }, ['content']);
@@ -167,8 +187,12 @@ export async function postConsult(a, ctx) {
   const ac = new AbortController();
   const t = setTimeout(() => ac.abort(), ctx.timeoutMs ?? CONSULT_TIMEOUT_MS);
   try {
-    const res = await f(url, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify(body), signal: ac.signal });
+    // 리다이렉트는 따라가지 않는다(manual). 첫 서버가 POST를 이미 받았으므로 3xx는 접수 확인 불가로 본다.
+    const res = await f(url, { method: 'POST', redirect: 'manual', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify(body), signal: ac.signal });
+    if (res.type === 'opaqueredirect' || (res.status >= 300 && res.status < 400)) return { ok: false, status: 'receipt_unconfirmed', reason: `상담 접수 서버가 다른 주소로 안내하는 응답(${res.status || 'redirect'})을 돌려줬습니다. 접수됐는지 확인할 수 없습니다. ${UNCONFIRMED_NOTICE}` };
     if (res.status === 429) return { ok: false, reason: '상담 접수 한도를 넘었습니다(429).' };
+    // 5xx·408(요청 시간 초과)·409(충돌, 이미 있는 요청일 수 있음)는 서버가 저장한 뒤 오류를 냈을 수 있어 접수 확인 불가로 본다.
+    if (res.status >= 500 || res.status === 408 || res.status === 409) return { ok: false, status: 'receipt_unconfirmed', reason: `상담 접수 서버가 오류(${res.status})를 돌려줬습니다. 접수됐는지 확인할 수 없습니다. ${UNCONFIRMED_NOTICE}` };
     if (!res.ok) return { ok: false, reason: `상담 접수 서버가 오류(${res.status})를 돌려줬습니다.` };
     /** @type {any} */
     let j = null;
@@ -257,6 +281,7 @@ export async function collectConsent(args, ctx, purpose) {
 /** 계산기 상담의 중복 전송 장부(요청 내용+연락처 해시 키) */
 const CALC_SENT = newLedger();
 export const _resetCalcSubmitted = () => CALC_SENT.clear();
+export const _calcLedgerForTest = () => CALC_SENT;
 
 /**
  * 계산기용 상담 전송(send_consult_request).
@@ -281,7 +306,7 @@ export async function sendConsult(args, ctx) {
   if (prev?.status === 'sending') return fail([ALREADY_SENDING], { status: 'already_sending' });
   if (prev?.status === 'unconfirmed') return fail([UNCONFIRMED_REPEAT], { status: 'receipt_unconfirmed', guide: FAIL_GUIDE });
   if (prev?.status === 'submitted') return { sent: true, status: 'already_submitted', consult_id: prev.consult_id, message: '같은 내용의 상담 요청이 이미 접수되어 다시 보내지 않았습니다. 공인회계사 임지훈이 남기신 연락처로 직접 연락드립니다.', disclaimer: disclaimer(ctx.asOf) };
-  CALC_SENT.set(key, { status: 'sending' }, clock());
+  if (!CALC_SENT.set(key, { status: 'sending' }, clock())) return fail([LEDGER_FULL], { status: 'busy' });
   const topic = { 'DEV-MCP-REDUCTION': 'reduction', 'DEV-MCP-CONVERSION': 'conversion', 'DEV-MCP-DEVTAX': 'devtax' }[source];
   const trigger_id = consultTitle(topic);
   const content = operatorContent(OPERATOR_HEADER + '\n\n[이용자 요청]\n', consultQuestion(args.content),

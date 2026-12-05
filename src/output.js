@@ -1,7 +1,7 @@
 // @ts-check
 // 모든 도구의 공통 출력 형식(설계서 3.0절)과 고정 면책 문구(7.2절).
 import { RULES_VERSION, basisRef } from './rules.js';
-import { seoulToday, validNow } from './dates.js';
+import { seoulToday, validNow, isBadNow } from './dates.js';
 
 /** @param {string} asOf */
 export const disclaimer = asOf =>
@@ -16,11 +16,12 @@ const uniq = a => [...new Set(a)];
 /**
  * @param {{tool:string, rules:any, verdict:string, summary:string, result:any,
  *  basis:Array<string|[string,string]>, inputs:any, assumptions?:string[], warnings?:string[],
- *  unverified?:string[], next_questions?:string[], trigger_id:string, consult_enabled?:boolean, now?:Date}} p
+ *  unverified?:string[], next_questions?:string[], trigger_id:string, consult_enabled?:boolean, now?:Date, now_replaced?:boolean}} p
  */
 export function buildOutput(p) {
   const warnings = [...(p.warnings || [])];
   const now = validNow(p.now);
+  const nowReplaced = p.now_replaced ?? isBadNow(p.now);
   if (seoulToday(now) > '2026-12-31') {
     warnings.push(`규칙 기준일(${p.rules.as_of}) 이후 시행된 개정이 있을 수 있습니다. 최신 법령을 다시 확인하세요.`);
   }
@@ -44,6 +45,7 @@ export function buildOutput(p) {
         ? '이용자가 상담을 명시적으로 요청할 때만 send_consult_request를 호출하세요. 도구가 돌려주는 개인정보 안내를 그대로 보여 주고, 수집·이용 동의와 국외 이전 동의를 이용자에게 각각 직접 받으세요. 이용자 대신 동의하지 마세요.'
         : '이 설치본에서는 상담 전송 기능이 꺼져 있습니다. 정밀 검토가 필요하면 공인회계사 또는 세무사의 검토를 받으세요.'
     },
+    ...(nowReplaced ? { now_replaced: true } : {}),
     disclaimer: disclaimer(p.rules.as_of)
   };
 }

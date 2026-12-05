@@ -5,12 +5,12 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { schema, validate } from '../schema.js';
 import { disclaimer } from '../output.js';
-import { consultEnabled, collectConsent, postConsult, OPERATOR_HEADER, TOPIC_LABELS, consultTitle, consultQuestion, operatorContent, CONSENT_PROPS, FAIL_GUIDE, UNCONFIRMED_REPEAT, ALREADY_SENDING, newLedger } from '../consult.js';
+import { consultEnabled, collectConsent, postConsult, OPERATOR_HEADER, TOPIC_LABELS, consultTitle, consultQuestion, operatorContent, CONSENT_PROPS, FAIL_GUIDE, UNCONFIRMED_REPEAT, ALREADY_SENDING, LEDGER_FULL, newLedger } from '../consult.js';
 import { plan, labelOf, regionOf, regionLabel, REAL_SIDO } from './flow.js';
 import { TREE, respond, resolveState } from './index.js';
 import { normalizeSido } from '../calc/region.js';
 import { consultFeeLine } from './fees.js';
-import { validNow } from '../dates.js';
+import { validNow, isBadNow } from '../dates.js';
 
 const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
 export const HEADER = OPERATOR_HEADER;
@@ -29,6 +29,7 @@ export const interviewConsultSchema = schema({
 /** 같은 state의 중복 전송 방지(프로세스 메모리 기준). 접수 확인 불가(unconfirmed)도 남겨 다시 보내지 않는다. */
 const SUBMITTED = newLedger();
 export const _resetSubmitted = () => SUBMITTED.clear();
+export const _interviewLedgerForTest = () => SUBMITTED;
 /** @param {string} s */
 const keyOf = s => createHash('sha256').update(s).digest('hex');
 
@@ -79,6 +80,14 @@ export function buildConsultContent(rep, vars, message, rules) {
  * @param {{rules:any, now?:Date, env:Record<string,string|undefined>, fetchImpl?:typeof fetch, elicit?:(p:any)=>Promise<any>, protocolVersion?:string, timeoutMs?:number}} ctx
  */
 export async function requestInterviewConsult(args, ctx) {
+  // 기준 시각은 한 요청에서 한 번만 정한다. 잘못된 값이면 현재 시각으로 대체하고 now_replaced로 남긴다.
+  const nowRaw = ctx.now;
+  const out = await consultOnce(args, ctx, validNow(nowRaw));
+  return isBadNow(nowRaw) ? { ...out, now_replaced: true } : out;
+}
+
+/** @param {any} args @param {any} ctx @param {Date} now */
+async function consultOnce(args, ctx, now) {
   const TOOL = 'request_interview_consult';
   const asOf = ctx.rules.as_of;
   const fail = (/** @type {string} */ message, /** @type {string[]} */ fixes, /** @type {any} */ extra = {}) => ({ tool: TOOL, sent: false, error: { message, fixes }, ...extra, disclaimer: disclaimer(asOf) });
@@ -92,11 +101,11 @@ export async function requestInterviewConsult(args, ctx) {
   if (SUBMITTED.get(key)?.status === 'sending') return fail('이미 전송 중입니다.', [ALREADY_SENDING], { status: 'already_sending' });
   if (SUBMITTED.get(key)?.status === 'unconfirmed') return fail('앞선 상담 신청이 접수됐는지 확인하지 못했습니다.', [UNCONFIRMED_REPEAT], { status: 'receipt_unconfirmed', guide: FAIL_GUIDE });
   if (SUBMITTED.has(key)) return { tool: TOOL, sent: true, status: 'already_submitted', consult_id: SUBMITTED.get(key)?.consult_id, message: '이 진단서로 이미 상담 신청을 접수했습니다. 다시 보내지 않았습니다. 공인회계사 임지훈이 남기신 연락처로 직접 연락드립니다.', disclaimer: disclaimer(asOf) };
-  const rctx = { rules: ctx.rules, now: validNow(ctx.now), env: ctx.env, consultEnabled: true };
-  const p = plan(TREE, dec.state, { rules: ctx.rules, now: validNow(ctx.now) });
+  const rctx = { rules: ctx.rules, now, env: ctx.env, consultEnabled: true };
+  const p = plan(TREE, dec.state, { rules: ctx.rules, now });
   if (p.next) return fail('아직 진단서가 없습니다.', ['남은 질문에 모두 답해 진단서를 받은 뒤 상담을 신청할 수 있습니다.']);
   const rep = respond(dec.state, rctx, 'get_interview_report');
-  SUBMITTED.set(key, { status: 'sending' });
+  if (!SUBMITTED.set(key, { status: 'sending' })) return fail('상담 신청을 보내지 않았습니다.', [LEDGER_FULL], { status: 'busy' });
   try {
     const cc = await collectConsent(args, ctx, '이 진단서를 공인회계사 임지훈에게 보내 상담을 신청합니다. 아래 안내를 확인하시고 연락처를 입력해 주세요.');
     if (!cc.ok) {

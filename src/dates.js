@@ -16,6 +16,12 @@ export const seoulToday = now => iso(new Date(+validNow(now) + KST_OFFSET_MS));
 /** 유효한 Date가 아니면(null·잘못된 Date·다른 값) 현재 시각 @param {any} now @returns {Date} */
 export const validNow = now => (now instanceof Date && Number.isFinite(+now) ? now : new Date());
 
+/** 값을 넣었지만 유효한 Date가 아니어서 현재 시각으로 대체되는 경우(undefined·null은 「넣지 않음」) @param {any} now */
+export const isBadNow = now => now !== undefined && now !== null && !(now instanceof Date && Number.isFinite(+now));
+
+/** 달력 기준 1년 전 같은 날(그 날이 없으면 그 달 말일, 예: 2028-02-29 → 2027-02-28) @param {string} isoDate */
+export const oneYearBefore = isoDate => iso(addYears(/** @type {Date} */ (parseDate(isoDate)), -1));
+
 /** Asia/Seoul 기준 올해 @param {Date} [now] */
 export const seoulYear = now => Number(seoulToday(now).slice(0, 4));
 

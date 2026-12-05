@@ -112,7 +112,7 @@ test('A3. 서버에 닿지 않은 것이 분명한 오류(연결 거부·DNS·�
   const closed = await closedPort();
   const real = [async (u, init) => fetch(closed, init), async (u, init) => fetch(closed.replace('127.0.0.1', 'localhost'), init), async (u, init) => fetch('not a url', init)];
   const synthetic = ['ENOTFOUND', 'EAI_AGAIN', 'ENETUNREACH', 'EHOSTUNREACH', 'UND_ERR_CONNECT_TIMEOUT', 'CERT_HAS_EXPIRED'].map(code => async () => { throw nodeErr(code); });
-  const http4 = [async () => new Response('', { status: 400 }), async () => new Response('', { status: 503 })];
+  const http4 = [async () => new Response('', { status: 400 }), async () => new Response('', { status: 404 })]; // 3차: 5xx는 접수 확인 불가
   for (const f of [...real, ...synthetic, ...http4]) {
     _resetCalcSubmitted();
     const args = { content: '상담 요청', ...consent };
@@ -134,15 +134,16 @@ test('A4. 장부: 24시간 보존, 최대 건수를 넘으면 오래된 것부�
   L.set('a', { status: 'submitted' }, 0);
   assert.equal(L.get('a', 999)?.status, 'submitted');
   assert.equal(L.get('a', 1001), undefined);
+  // 3차: 한도를 넘으면 접수 완료 항목 중 오래된 것부터 지운다(전송 중·확인 불가는 보존, 2·3차 시험 참고)
   for (const k of ['b', 'c', 'd', 'e']) L.set(k, { status: 'submitted' }, 2000);
-  assert.equal(L.size, 3);
+  assert.equal(L.sizeAt(2000), 3);
   assert.equal(L.get('b', 2000), undefined);
   assert.equal(L.get('e', 2000)?.status, 'submitted');
 });
 
 test('A4. 계산기: 연락처 표기만 다른 같은 요청은 다시 보내지 않고, 24시간이 지나면 새 요청으로 본다', async () => {
   assert.equal(normalizeContact(' 010-1234-5678 '), '01012345678');
-  assert.equal(normalizeContact('+82 10 1234 5678'), '821012345678');
+  assert.equal(normalizeContact('+82 10 1234 5678'), '01012345678'); // 3차: 국제 표기를 국내 번호로
   assert.equal(normalizeContact(' Dev@Example.COM '), 'dev@example.com');
   _resetCalcSubmitted();
   let calls = 0, t = Date.parse('2026-12-05T00:00:00Z');
@@ -237,7 +238,7 @@ test('B2. 개인·법인 동시 비교에서 결산월이 12월이 아니면 첫
   const r = runPath({ ...PATHS.p1, G1: { situation: 'pre_undecided' }, G3: { start_date: '2027-08-02' }, A3: { largest_shareholder: 'yes_solo' }, B1: { annual_profit: 30000000 }, B2: { ceo_salary: 30000000, dependents: 1 }, B3: { corp_extra_cost: 6000000, retained_plan: 'retain' } }, 'all', { prefill }).report;
   const corp = r.engine_outputs.reduction.find(x => x.main && x.entity === 'corporation').output;
   assert.equal(corp.result.period.start, '2028');
-  assert.match(r.report_markdown, /첫 소득이 발생한 과세연도를 창업연도\(개인 2027년, 법인 2028년 종료 사업연도\)로 가정했습니다/);
+  assert.match(r.report_markdown, /첫 소득이 발생한 과세연도를 창업연도\(개인 2027년, 법인 2028년에 끝나는 사업연도\)로 가정했습니다/);
 });
 
 // ---------- B3. 잘못된 now·입력 ----------
