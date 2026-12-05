@@ -7,7 +7,7 @@ import { feeBlock } from '../src/interview/fees.js';
 import { TREE } from '../src/interview/index.js';
 import { firstFiling } from '../src/interview/filing.js';
 import { requestInterviewConsult, _resetSubmitted } from '../src/interview/consult.js';
-import { postConsult, sendConsult } from '../src/consult.js';
+import { postConsult, sendConsult, _resetCalcSubmitted } from '../src/consult.js';
 const consent = { contact:'dev@example.com', consent:true, consentTransfer:true, consent_quote:'두 동의에 각각 동의합니다.' };
 const response = body => ({ ok:true, status:200, json:async()=>body });
 const success = { jsonrpc:'2.0', id:1, result:{ content:[{type:'text',text:'접수했습니다.'}] } };
@@ -66,7 +66,8 @@ test('5. 사전등록 신청일로 일반·간이 과세기간을 계산하되 �
 });
 test('5. 신청일 prefill 진단서와 법인 예정신고에 같은 기산일 반영',()=>{
   const r=runPath(Q.Q5,'all',{prefill:[{question_id:'G3',answer:{start_date:'2026-12-21',apply_date:'2026-06-01'},user_quote:'6월 1일 등록 신청했고 12월 21일 설립 예정입니다.'}]}).report;
-  assert.match(action(r),/신청일부터 과세기간을 계산하므로 기한이 달라질 수 있습니다/);
+  // 0.1.2: 신청일을 받아 반영했으면 「기한이 달라질 수 있습니다」를 붙이지 않는다.
+  assert.ok(!action(r).includes('기한이 달라질 수 있습니다'));
   const c=firstFiling('corporation','2027-08-03','2027-01-01',{apply_date:'2027-03-01'});
   assert.equal(c.S,'2027-03-01'); assert.equal(c.P,'2027-03-31'); assert.equal(c.pvat.date,'2027-04-26');
 });
@@ -96,12 +97,13 @@ test('7. HTTP 200이지만 JSON-RPC 접수 구조가 없으면 전화 문의 안
   const invalid=await postConsult({content:'상담',contact:'dev@example.com'},ctx(async()=>({ok:true,status:200,json:async()=>{throw Error('JSON');}})));
   assert.equal(invalid.status,'receipt_unconfirmed');
 });
-test('7. 확인 불가 응답은 인터뷰·계산기 모두 성공 확정하지 않고 예약 해제',async()=>{
-  _resetSubmitted(); const args={state:done(),...consent}; const c=ctx(async()=>response({}));
+// 0.1.2: 확인 불가는 잠금을 남겨 다시 보내지 않는다(종전: 예약 해제).
+test('7. 확인 불가 응답은 인터뷰·계산기 모두 성공 확정하지 않고 다시 보내지 않음',async()=>{
+  _resetSubmitted(); _resetCalcSubmitted(); const args={state:done(),...consent}; const c=ctx(async()=>response({}));
   const r=await requestInterviewConsult(args,c); assert.equal(r.sent,false); assert.equal(r.status,'receipt_unconfirmed');
   assert.match(r.error.fixes.join(''),/02-2088-2270/);
   const s=await sendConsult({content:'상담',...consent},{...c,asOf:rules.as_of}); assert.equal(s.sent,false); assert.equal(s.status,'receipt_unconfirmed');
-  assert.equal((await requestInterviewConsult(args,ctx(async()=>response(success)))).status,'submitted');
+  assert.equal((await requestInterviewConsult(args,ctx(async()=>response(success)))).status,'receipt_unconfirmed');
 });
 test('새 문구 금지어 및 Q2·Q5·R1 결론 3문장 유지',()=>{
   for(const r of [runPath(Q.Q2,'all',{}, {...ictx,consultEnabled:true}).report,runPath(Q.Q5,'all',{}, {...ictx,consultEnabled:true}).report,runR('R1','all',{}, {...ictx,consultEnabled:true}).report]){

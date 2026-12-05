@@ -1,10 +1,13 @@
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { sendConsult, consultEnabled, TRIGGER_IDS, DEFAULT_CONSULT_URL } from '../src/consult.js';
+import { sendConsult, consultEnabled, TRIGGER_IDS, DEFAULT_CONSULT_URL, _resetCalcSubmitted } from '../src/consult.js';
 import { listTools } from '../src/tools.js';
 import { createHandler } from '../src/rpc.js';
 import { rules } from './helpers.mjs';
+
+// 0.1.2: 같은 내용·연락처는 한 번만 보내므로 시험마다 장부를 비운다.
+test.beforeEach(() => _resetCalcSubmitted());
 
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
@@ -72,6 +75,7 @@ test('입력 오류: 연락처 형식, 2,000자 초과, 알 수 없는 trigger_i
   const calls = [];
   assert.equal((await sendConsult(good, { env: { KR_DEV_TAX_CONSULT: 'on' }, fetchImpl: mockFetch(calls), asOf: '2026-12-01' })).sent, true);
   assert.equal(calls[0].url, DEFAULT_CONSULT_URL);
+  _resetCalcSubmitted();
   assert.equal((await run(good, { KR_DEV_TAX_CONSULT: 'on', KR_DEV_TAX_CONSULT_URL: 'http://x.invalid' })).sent, false);
   assert.deepEqual(TRIGGER_IDS, ['DEV-MCP-REDUCTION', 'DEV-MCP-CONVERSION', 'DEV-MCP-DEVTAX']);
 });

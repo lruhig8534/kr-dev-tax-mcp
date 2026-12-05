@@ -558,6 +558,50 @@
       "checked": "2026-12-02",
       "status": "unverified",
       "note": "제공된 검색 결과의 개별 사안 요지. 회신 전문과 현행 조약 조문은 확인 필요."
+    },
+    {
+      "id": "B-VATA48",
+      "article": "제48조제1항·제3항",
+      "law": "부가가치세법",
+      "mst": "276117",
+      "promulgated": "2025-10-01",
+      "effective": "2026-01-02",
+      "checked": "2026-12-05",
+      "status": "verified",
+      "note": "2026-12-05 법제처 원문 확인"
+    },
+    {
+      "id": "B-VATA49",
+      "article": "제49조제1항",
+      "law": "부가가치세법",
+      "mst": "276117",
+      "promulgated": "2025-10-01",
+      "effective": "2026-01-02",
+      "checked": "2026-12-05",
+      "status": "verified",
+      "note": "2026-12-05 법제처 원문 확인"
+    },
+    {
+      "id": "B-VATA67",
+      "article": "제67조제1항",
+      "law": "부가가치세법",
+      "mst": "276117",
+      "promulgated": "2025-10-01",
+      "effective": "2026-01-02",
+      "checked": "2026-12-05",
+      "status": "verified",
+      "note": "2026-12-05 법제처 원문 확인"
+    },
+    {
+      "id": "B-VATD90",
+      "article": "제90조제4항",
+      "law": "부가가치세법 시행령",
+      "mst": "283641",
+      "promulgated": "2026-02-27",
+      "effective": "2026-02-27",
+      "checked": "2026-12-05",
+      "status": "verified",
+      "note": "2026-12-05 법제처 원문 확인"
     }
   ],
   "tables": {
@@ -1171,6 +1215,27 @@
         "B-ITA156"
       ],
       "quote": "국외에서 제공하는 인적용역의 소득이 조세조약에 따라 국내에서 발생하는 것으로 간주되는 소득: 지급금액의 100분의 3"
+    },
+    "vat_preliminary_corp_threshold": {
+      "value": 150000000,
+      "basis_ids": [
+        "B-VATD90"
+      ],
+      "note": "직전 과세기간 공급가액 합계액이 이 금액 미만인 법인사업자는 예정신고 대신 예정고지 대상"
+    },
+    "vat_preliminary_notice_ratio": {
+      "value": 0.5,
+      "basis_ids": [
+        "B-VATA48"
+      ],
+      "note": "예정고지 금액은 직전 과세기간 납부세액의 50%"
+    },
+    "vat_preliminary_notice_min": {
+      "value": 500000,
+      "basis_ids": [
+        "B-VATA48"
+      ],
+      "note": "예정고지로 징수할 금액이 이 금액 미만이면 징수하지 않음"
     }
   },
   "assumptions": {

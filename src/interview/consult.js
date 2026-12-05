@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { schema, validate } from '../schema.js';
 import { disclaimer } from '../output.js';
-import { consultEnabled, collectConsent, postConsult, OPERATOR_HEADER, TOPIC_LABELS, consultTitle, consultQuestion, operatorContent, CONSENT_PROPS, FAIL_GUIDE } from '../consult.js';
+import { consultEnabled, collectConsent, postConsult, OPERATOR_HEADER, TOPIC_LABELS, consultTitle, consultQuestion, operatorContent, CONSENT_PROPS, FAIL_GUIDE, UNCONFIRMED_REPEAT, newLedger } from '../consult.js';
 import { plan, labelOf, regionOf, regionLabel, REAL_SIDO } from './flow.js';
 import { TREE, respond, resolveState } from './index.js';
 import { normalizeSido } from '../calc/region.js';
@@ -25,8 +25,8 @@ export const interviewConsultSchema = schema({
   message: { type: 'string', maxLength: 1000, description: '이용자가 추가로 묻고 싶은 내용(선택)' }
 });
 
-/** 같은 state의 중복 전송 방지(프로세스 메모리 기준) */
-const SUBMITTED = new Map();
+/** 같은 state의 중복 전송 방지(프로세스 메모리 기준). 접수 확인 불가(unconfirmed)도 남겨 다시 보내지 않는다. */
+const SUBMITTED = newLedger();
 export const _resetSubmitted = () => SUBMITTED.clear();
 /** @param {string} s */
 const keyOf = s => createHash('sha256').update(s).digest('hex');
@@ -59,7 +59,7 @@ export function buildConsultContent(rep, vars, message, rules) {
   for (const [field, label] of [['revenue_y1', '첫해/올해 매출 답'], ['revenue_y2', '다음해 매출 답']]) if (field in v) add(label, money(v[field]));
   const outs = (v.outsource_list || [v.outsource_main, v.outsource_second]).filter(Boolean);
   add('외주 상대', outs.length ? outs.map(x => labelOf(TREE, 'outsource_main', x)).join(', ') : '미응답');
-  if (v.withholding_done || outs.includes('kr_individual_freelancer')) add('프리랜서 원천징수', v.withholding_done ? labelOf(TREE, 'withholding_done', v.withholding_done) : '미응답(사업자등록 전이면 등록 후 확인)');
+  if (v.withholding_done || outs.includes('kr_individual_freelancer')) add('프리랜서 원천징수', v.withholding_done ? labelOf(TREE, 'withholding_done', v.withholding_done) : v.stage === 'pre' ? '미응답(사업자등록 전이면 등록 후 확인)' : '미응답');
   lines.push('', '[진단 결과]', standalone(rep.report.conclusion));
   if (rep.report.consult_traps.length) add('핵심 함정', rep.report.consult_traps.map(x => standalone(x.title)).filter(Boolean).join(' / '));
   lines.push('', '[먼저 확인할 것]');
@@ -89,7 +89,8 @@ export async function requestInterviewConsult(args, ctx) {
   // 같은 인터뷰(세션과 답이 같은 상태)로는 한 번만 접수한다.
   const key = keyOf(JSON.stringify({ sid: dec.state.sid, a: dec.state.a, k: dec.state.k, m: dec.state.m }));
   if (SUBMITTED.get(key)?.status === 'sending') return fail('이미 전송 중입니다.', ['첫 요청의 접수 결과를 기다려 주세요. 다시 보내지 않았습니다.'], { status: 'already_sending' });
-  if (SUBMITTED.has(key)) return { tool: TOOL, sent: true, status: 'already_submitted', consult_id: SUBMITTED.get(key).consult_id, message: '이 진단서로 이미 상담 신청을 접수했습니다. 다시 보내지 않았습니다. 공인회계사 임지훈이 남기신 연락처로 직접 연락드립니다.', disclaimer: disclaimer(asOf) };
+  if (SUBMITTED.get(key)?.status === 'unconfirmed') return fail('앞선 상담 신청의 접수 여부를 확인하지 못했습니다.', [UNCONFIRMED_REPEAT], { status: 'receipt_unconfirmed', guide: FAIL_GUIDE });
+  if (SUBMITTED.has(key)) return { tool: TOOL, sent: true, status: 'already_submitted', consult_id: SUBMITTED.get(key)?.consult_id, message: '이 진단서로 이미 상담 신청을 접수했습니다. 다시 보내지 않았습니다. 공인회계사 임지훈이 남기신 연락처로 직접 연락드립니다.', disclaimer: disclaimer(asOf) };
   const rctx = { rules: ctx.rules, now: ctx.now, env: ctx.env, consultEnabled: true };
   const p = plan(TREE, dec.state, { rules: ctx.rules, now: ctx.now || new Date() });
   if (p.next) return fail('아직 진단서가 없습니다.', ['남은 질문에 모두 답해 진단서를 받은 뒤 상담을 신청할 수 있습니다.']);
@@ -104,6 +105,7 @@ export async function requestInterviewConsult(args, ctx) {
     const content = buildConsultContent(rep, p.vars, cc.message, ctx.rules);
     const trigger_id = buildConsultTitle(p.vars);
     const r = await postConsult({ content, contact: cc.contact, name: cc.name, trigger_id }, ctx);
+    if (!r.ok && r.status === 'receipt_unconfirmed') SUBMITTED.set(key, { status: 'unconfirmed' });
     if (!r.ok) return fail('상담 신청을 전송하지 못했습니다.', [r.reason], { status: r.status || 'send_failed', guide: FAIL_GUIDE, report_markdown: rep.report_markdown });
     SUBMITTED.set(key, { status: 'submitted', consult_id: r.consult_id });
     return {

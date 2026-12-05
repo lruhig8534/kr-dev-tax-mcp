@@ -2,7 +2,7 @@
 // 인터뷰 흐름: 질문 트리 로드, 표시 조건 평가, 파생 상태, 질문 예산, 답 정규화·검증, 중간 요약.
 import { readFileSync } from 'node:fs';
 import { classifyRegion, normalizeSido, REGION_LABELS } from '../calc/region.js';
-import { parseDate, iso, addYears } from '../dates.js';
+import { parseDate, iso, addYears, seoulToday } from '../dates.js';
 
 export const TREE_FILE = 'tree-2026-12-02.json';
 
@@ -123,7 +123,7 @@ export function derive(v, ctx) {
   d.outsource_list = [...new Set(outs)];
   d.has_overseas_individual = d.outsource_list.includes('overseas_individual');
   d.has_pg_settlement = d.revenue_list.includes('overseas_b2c_web_stripe') || ['overseas_pg_settlement','both'].includes(v.b2b_collection);
-  const now = iso(ctx.now || new Date());
+  const now = seoulToday(ctx.now);
   if(st && parseDate(st)) { const dt = addYears(parseDate(st),3); d.venture_deadline = [iso(dt),'2027-12-31'].sort()[0]; d.venture_window_open = now <= d.venture_deadline || (v.venture_status==='confirmed' && startIso(v.venture_date) && startIso(v.venture_date)<=d.venture_deadline); }
   // 지난해 이전에 세운 운영 중 법인은 이미 벤처기업 확인을 받았을 수 있어 묻는다(3차 페르소나 R2: 2025 설립, 2025-09 확인).
   d.corp_prior_year = s === 'run_corp' && !!st && st < `${now.slice(0, 4)}-01-01`;
@@ -312,10 +312,10 @@ export function semanticCheck(tree, id, val, d, ctx) {
   const q = tree.questions[id];
   const R = tree.reask;
   for (const name of q.validate || []) {
-    if (name === 'venture_date' && val.venture_date && (startIso(val.venture_date) > iso(ctx.now) || (d.start_date && startIso(val.venture_date)<startIso(d.start_date)))) return '확인받은 날은 창업일 이후부터 오늘까지여야 합니다. 이 기간에 해당하는 날짜로 다시 입력하세요.';
+    if (name === 'venture_date' && val.venture_date && (startIso(val.venture_date) > seoulToday(ctx.now) || (d.start_date && startIso(val.venture_date)<startIso(d.start_date)))) return '확인받은 날은 창업일 이후부터 오늘까지여야 합니다. 이 기간에 해당하는 날짜로 다시 입력하세요.';
     if (name === 'g3_date' && val.start_date) {
       const s = startIso(val.start_date);
-      if (s && d.stage === 'run' && s > iso(ctx.now)) return R.g3_future;
+      if (s && d.stage === 'run' && s > seoulToday(ctx.now)) return R.g3_future;
       if (s && s < '2000-01-01') return R.g3_old;
     }
     if (name === 'g4_region' && REAL_SIDO(val.sido)) {

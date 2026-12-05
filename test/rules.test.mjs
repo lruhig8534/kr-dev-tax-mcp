@@ -29,7 +29,7 @@ test('rules 검증기는 오류를 잡아낸다(basis_ids 없음, 없는 id, unv
 test('basis 항목은 id·law·article·mst/날짜·checked·status를 갖고 기본 규칙 기준일은 2026-12-02', () => {
   assert.equal(rules.rules_version, '2026-12-02');
   assert.equal(rules.as_of, '2026-12-02');
-  for (const b of rules.basis) { assert.ok(b.id && b.law && b.article && (b.id === 'B-TLCA-D5' ? b.checked === '2026-12-03' : ['2026-12-01','2026-12-02'].includes(b.checked)) && b.status, b.id); if (b.status === 'verified') assert.ok(b.effective, b.id); }
+  for (const b of rules.basis) { assert.ok(b.id && b.law && b.article && (b.id === 'B-TLCA-D5' ? b.checked === '2026-12-03' : ['B-VATA48','B-VATA49','B-VATA67','B-VATD90'].includes(b.id) ? b.checked === '2026-12-05' : ['2026-12-01','2026-12-02'].includes(b.checked)) && b.status, b.id); if (b.status === 'verified') assert.ok(b.effective, b.id); }
   const t = basisRef(rules, 'B-TLCA6');
   assert.deepEqual(t, { id: 'B-TLCA6', law: '조세특례제한법', article: '제6조', effective: '2026-09-18', checked: '2026-12-01' });
   assert.equal(rules.basis.find(b => b.id === 'B-TLCA6').mst, '284389');

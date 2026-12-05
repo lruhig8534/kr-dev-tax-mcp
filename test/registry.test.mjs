@@ -7,7 +7,7 @@ const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url),
 const server = JSON.parse(readFileSync(new URL('../server.json', import.meta.url), 'utf8'));
 
 test('Registry: npm 이름·mcpName·모든 버전 일치', () => {
-  assert.equal(pkg.version, '0.1.1');
+  assert.equal(pkg.version, '0.1.2');
   assert.equal(pkg.mcpName, 'io.github.lruhig8534/kr-dev-tax-mcp');
   assert.equal(server.name, pkg.mcpName);
   assert.equal(server.version, pkg.version);

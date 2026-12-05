@@ -71,7 +71,8 @@ export function feeBlock(tree, rules, v, stored, year, profit = null) {
     monthly = { ...monthlyFee(rules, entity, 0), at_least: false };
     monthlyLine = fill(F.monthly_first, { amount: won(monthly.amount) + '원' });
   } else if (entity) {
-    monthlyLine = fill(F.monthly, { individual: shortWon(R.starting_from.individual), corporation: shortWon(R.starting_from.corporation) });
+    // 사업 형태가 정해졌으면 그 형태의 시작 금액만 보여 준다.
+    monthlyLine = fill(F.monthly_entity, { entity: entity === 'corporation' ? '법인' : '개인', amount: shortWon(R.starting_from[entity]) });
   }
   lines.push(monthlyLine);
   // 매년 1월 직전 연도 실적으로 재산정한다. 내년 예상 매출은 쓰지 않는다.

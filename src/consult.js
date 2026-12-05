@@ -1,10 +1,11 @@
 // @ts-check
-// 상담 접수 전송. 기본값은 켬이며 KR_DEV_TAX_CONSULT=off면 끈다.
+// 상담 접수 전송. 기본값은 켬이며 KR_DEV_TAX_CONSULT가 off·false·0·no(대소문자·앞뒤 공백 무시)면 끈다.
 // 전송 주소는 아래 상수(기본값) 또는 KR_DEV_TAX_CONSULT_URL(https만)이다. 두 URL 상수는 이 파일에만 둔다.
 // 전송은 이용자가 직접 요청하고, 개인정보 수집·이용 동의와 국외 이전 동의를 각각 직접 했을 때만 한다.
 import { schema, validate } from './schema.js';
 import { mask } from './mask.js';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 import { disclaimer } from './output.js';
 import { loadTree } from './interview/flow.js';
@@ -41,7 +42,7 @@ export function operatorContent(before, question, after) {
 export const TRIGGER_IDS = ['DEV-MCP-REDUCTION', 'DEV-MCP-CONVERSION', 'DEV-MCP-DEVTAX'];
 
 /** @param {Record<string,string|undefined>} env */
-export const consultEnabled = env => String(env.KR_DEV_TAX_CONSULT || 'on').toLowerCase() !== 'off';
+export const consultEnabled = env => !['off', 'false', '0', 'no'].includes(String(env.KR_DEV_TAX_CONSULT ?? '').trim().toLowerCase());
 
 /** 전송 주소. 환경변수가 https가 아니면 null(전송하지 않음). @param {Record<string,string|undefined>} env */
 export const consultUrl = env => {
@@ -67,6 +68,19 @@ export const CONSENT_INSTRUCTION = '아직 전송하지 않았습니다. 위 안
 export const FAIL_GUIDE = `진단서와 진단 기능은 계속 이용하실 수 있습니다. 같은 내용을 여러 번 다시 보내지 마세요.
 
 한도를 초과했다면 한 시간쯤 뒤에 한 번만 다시 시도해 주세요. 계속 안 되면 개인정보 처리방침(${PRIVACY_URL})에 적힌 문의처(전화 02-2088-2270)로 연락해 주세요.`;
+
+/** 접수 여부를 확인할 수 없을 때(200인데 깨진 응답, 시간 초과)의 안내. 같은 요청을 다시 보내지 않는다. */
+export const UNCONFIRMED_NOTICE = '같은 내용을 다시 보내지 말고 전화 02-2088-2270으로 문의해 주세요.';
+export const UNCONFIRMED_REPEAT = `앞선 요청의 접수 여부를 확인하지 못해 다시 보내지 않았습니다. ${UNCONFIRMED_NOTICE}`;
+
+/**
+ * 같은 요청의 중복 전송을 막는 장부(프로세스 메모리 기준).
+ * 상태: sending(전송 중), submitted(접수됨), unconfirmed(접수 확인 불가). 명백한 실패는 기록하지 않아 다시 시도할 수 있다.
+ * @returns {Map<string, {status:'sending'|'submitted'|'unconfirmed', consult_id?:string|null}>}
+ */
+export const newLedger = () => new Map();
+/** @param {any} v */
+export const hashKey = v => createHash('sha256').update(JSON.stringify(v)).digest('hex');
 
 export const CONTACT_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$|^\+?[\d ()-]{8,20}$/;
 
@@ -123,11 +137,13 @@ export async function postConsult(a, ctx) {
       return { ok: false, reason: `상담 접수 서버가 요청을 받지 않았습니다(${String(txt || '오류').slice(0, 200)}).` };
     }
     if (j?.jsonrpc !== '2.0' || j.id !== body.id || !r || typeof r !== 'object' || !Array.isArray(r.content) || !r.content.length || !r.content.every(x => x && typeof x.type === 'string' && (x.type !== 'text' || typeof x.text === 'string')) || (r.isError !== undefined && r.isError !== false)) {
-      return { ok: false, status: 'receipt_unconfirmed', reason: '접수 확인 불가: 상담 서버의 응답으로 접수 여부를 확인할 수 없습니다. 같은 내용을 다시 보내지 말고 전화 02-2088-2270으로 문의해 주세요.' };
+      return { ok: false, status: 'receipt_unconfirmed', reason: `접수 확인 불가: 상담 서버의 응답으로 접수 여부를 확인할 수 없습니다. ${UNCONFIRMED_NOTICE}` };
     }
     return { ok: true, consult_id: extractId(r) };
   } catch (e) {
-    return { ok: false, reason: e && /** @type {any} */ (e).name === 'AbortError' ? '상담 접수 서버가 15초 안에 응답하지 않았습니다.' : '상담 접수 서버에 연결하지 못했습니다.' };
+    // 시간 초과는 서버가 이미 받았을 수 있어 접수 확인 불가로 본다.
+    if (e && /** @type {any} */ (e).name === 'AbortError') return { ok: false, status: 'receipt_unconfirmed', reason: `상담 접수 서버가 15초 안에 응답하지 않아 접수 여부를 확인할 수 없습니다. ${UNCONFIRMED_NOTICE}` };
+    return { ok: false, reason: '상담 접수 서버에 연결하지 못했습니다.' };
   } finally {
     clearTimeout(t);
   }
@@ -193,6 +209,10 @@ export async function collectConsent(args, ctx, purpose) {
   return { ok: true, contact, name: typeof args.name === 'string' && args.name.trim() ? args.name.trim() : undefined, message: typeof args.message === 'string' && args.message.trim() ? args.message.trim() : undefined, via: '대화에서 이용자가 직접 동의' };
 }
 
+/** 계산기 상담의 중복 전송 장부(요청 내용+연락처 해시 키) */
+const CALC_SENT = newLedger();
+export const _resetCalcSubmitted = () => CALC_SENT.clear();
+
 /**
  * 계산기용 상담 전송(send_consult_request).
  * @param {any} args
@@ -209,11 +229,28 @@ export async function sendConsult(args, ctx) {
     return fail([cc.message], { status: cc.status, ...(cc.notice ? { notice: cc.notice } : {}) });
   }
   const source = args.trigger_id || 'DEV-MCP-DEVTAX';
+  // 같은 내용·연락처·출처로는 한 번만 보낸다.
+  const key = hashKey({ content: String(args.content).trim(), contact: cc.contact, source });
+  const prev = CALC_SENT.get(key);
+  if (prev?.status === 'sending') return fail(['첫 요청의 접수 결과를 기다려 주세요. 다시 보내지 않았습니다.'], { status: 'already_sending' });
+  if (prev?.status === 'unconfirmed') return fail([UNCONFIRMED_REPEAT], { status: 'receipt_unconfirmed', guide: FAIL_GUIDE });
+  if (prev?.status === 'submitted') return { sent: true, status: 'already_submitted', consult_id: prev.consult_id, message: '이 내용으로 이미 상담 요청을 접수했습니다. 다시 보내지 않았습니다. 공인회계사 임지훈이 남기신 연락처로 직접 연락드립니다.', disclaimer: disclaimer(ctx.asOf) };
+  CALC_SENT.set(key, { status: 'sending' });
   const topic = { 'DEV-MCP-REDUCTION': 'reduction', 'DEV-MCP-CONVERSION': 'conversion', 'DEV-MCP-DEVTAX': 'devtax' }[source];
   const trigger_id = consultTitle(topic);
   const content = operatorContent(OPERATOR_HEADER + '\n\n[이용자 요청]\n', consultQuestion(args.content),
     `\n\n[기준] 규칙 기준일 ${ctx.asOf}, ${pkg.name} ${pkg.version}, 계산기 상담(인터뷰 문항 없음), 출처 코드 ${source}`);
-  const r = await postConsult({ content, contact: cc.contact, name: cc.name, trigger_id }, ctx);
-  if (!r.ok) return fail([r.reason], { status: r.status || 'send_failed', guide: FAIL_GUIDE });
+  /** @type {Awaited<ReturnType<typeof postConsult>>} */
+  let r;
+  try {
+    r = await postConsult({ content, contact: cc.contact, name: cc.name, trigger_id }, ctx);
+  } finally {
+    if (CALC_SENT.get(key)?.status === 'sending') CALC_SENT.delete(key);
+  }
+  if (!r.ok) {
+    if (r.status === 'receipt_unconfirmed') CALC_SENT.set(key, { status: 'unconfirmed' });
+    return fail([r.reason], { status: r.status || 'send_failed', guide: FAIL_GUIDE });
+  }
+  CALC_SENT.set(key, { status: 'submitted', consult_id: r.consult_id });
   return { sent: true, status: 'submitted', consult_id: r.consult_id, message: '상담 요청을 접수했습니다. 공인회계사 임지훈이 남기신 연락처로 직접 연락드립니다.', disclaimer: disclaimer(ctx.asOf) };
 }

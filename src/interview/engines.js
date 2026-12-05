@@ -5,7 +5,7 @@ import { checkStartupTaxReduction } from '../tools/reduction.js';
 import { simulateCorpConversion } from '../tools/conversion.js';
 import { checkDevTaxIssues } from '../tools/devtax.js';
 import { normalizeSido } from '../calc/region.js';
-import { iso } from '../dates.js';
+import { seoulToday, fiscalYearLabel } from '../dates.js';
 import { REAL_SIDO, startIso } from './flow.js';
 
 /** 지역 미정일 때 대표 지역 3곳(D-08) */
@@ -39,7 +39,7 @@ export function runEngines(tree, state, p, ctx) {
   const answered = (/** @type {string} */ qid) => visibleIds.has(qid) && Object.prototype.hasOwnProperty.call(state.a, qid);
   const unknownOrDropped = (/** @type {string} */ qid, /** @type {string} */ field) => droppedIds.has(qid) || (answered(qid) && (state.a[qid][field] === null || state.a[qid][field] === 'unknown'));
 
-  const today = iso(ctx.now);
+  const today = seoulToday(ctx.now);
   const situation = v.situation || 'unknown';
   if (situation === 'unknown' && answered('G1')) note('G1', '사업 형태와 단계', 'situation', 'expert');
 
@@ -54,6 +54,9 @@ export function runEngines(tree, state, p, ctx) {
     }
   }
   const Y = v.stage === 'pre' && startDate ? Number(startDate.slice(0, 4)) : Number(today.slice(0, 4));
+  // 법인 사업연도: 대화에서 말한 결산월(없으면 12월). 첫해(올해) 매출은 그 날짜가 속한 사업연도로 둔다.
+  const fye = Number.isInteger(v.fiscal_year_end_month) && v.fiscal_year_end_month >= 1 && v.fiscal_year_end_month <= 12 ? v.fiscal_year_end_month : 12;
+  const YC = fiscalYearLabel(v.stage === 'pre' && startDate ? startDate : today, fye);
 
   // ---------- R: 창업감면 ----------
   /** @type {any[]} */
@@ -100,10 +103,14 @@ export function runEngines(tree, state, p, ctx) {
     if (visibleIds.has('A5') && (droppedIds.has('A5') || (typeof v.revenue_y1 !== 'number' && typeof v.revenue_y2 !== 'number'))) note('A5', '연도별 수입금액', 'revenue_y', 'expert');
     if (visibleIds.has('A3a') && unknownOrDropped('A3a', 'dilution_risk')) note('A3a', '지분이 줄어들 가능성', 'dilution_risk', 'contract');
 
-    /** @type {any} */
-    const revenueByYear = {};
-    if (typeof v.revenue_y1 === 'number') revenueByYear[String(Y)] = v.revenue_y1;
-    if (typeof v.revenue_y2 === 'number') revenueByYear[String(Y + 1)] = v.revenue_y2;
+    /** 연도별 매출 키: 개인은 달력연도, 법인은 사업연도 @param {number} y1 */
+    const revenueFrom = y1 => {
+      /** @type {any} */
+      const o = {};
+      if (typeof v.revenue_y1 === 'number') o[String(y1)] = v.revenue_y1;
+      if (typeof v.revenue_y2 === 'number') o[String(y1 + 1)] = v.revenue_y2;
+      return o;
+    };
 
     // 지역
     const unset = !REAL_SIDO(v.sido);
@@ -133,6 +140,8 @@ export function runEngines(tree, state, p, ctx) {
         const m = { co_largest: 'yes', co_not_largest: 'no', unknown: 'unknown' };
         if (v.co_business in m) a.is_largest_profit_share = /** @type {any} */ (m)[v.co_business];
       } else if (entity === 'individual' && droppedIds.has('A3') && !v.a3_corp_form) a.is_largest_profit_share = 'unknown';
+      if (entity === 'corporation' && fye !== 12) a.fiscal_year_end_month = fye;
+      const revenueByYear = revenueFrom(entity === 'corporation' ? YC : Y);
       if (Object.keys(revenueByYear).length) a.revenue_by_year = revenueByYear;
       return a;
     };
@@ -191,7 +200,7 @@ export function runEngines(tree, state, p, ctx) {
       }
     } else {
       const ind = rateOptions(mainR('individual')?.out, Y);
-      const corp = situation === 'ind_to_corp' || situation === 'run_ind' ? [0] : rateOptions(mainR('corporation')?.out, Y);
+      const corp = situation === 'ind_to_corp' || situation === 'run_ind' ? [0] : rateOptions(mainR('corporation')?.out, YC);
       if (ind.length === 1 && corp.length === 1) rateCases = [{ individual_rate: ind[0], corp_rate: corp[0], source: 'engine' }];
       else rateCases = [{ individual_rate: ind[0], corp_rate: corp[0], source: 'engine' }, { individual_rate: ind[ind.length - 1], corp_rate: corp[corp.length - 1], source: 'engine' }];
     }
@@ -225,7 +234,7 @@ export function runEngines(tree, state, p, ctx) {
     const rc = mainR('corporation');
     if (rc && situation !== 'ind_to_corp' && V.salaryKnown && first && first.out.result.corporation.corp_tax_before_reduction > 0) {
       const C = first.out.result.corporation;
-      const args = { ...rc.args, estimated_tax: { year: Y, tax_base: C.corp_tax_base, computed_tax: C.corp_tax_before_reduction } };
+      const args = { ...rc.args, estimated_tax: { year: YC, tax_base: C.corp_tax_base, computed_tax: C.corp_tax_before_reduction } };
       Rex.push({ entity: 'corporation', args, out: checkStartupTaxReduction(args, ectx) });
     } else if (rc && situation !== 'ind_to_corp' && !V.salaryKnown) {
       rows.push({ item: '법인 감면액 예시', value: '계산하지 않음', why: '대표 급여를 정하지 않으셔서 법인 과세표준을 하나로 정할 수 없습니다.', how: H.expert, kind: '가정' });
@@ -281,7 +290,7 @@ export function runEngines(tree, state, p, ctx) {
     }
   }
   const ageUnknown = callR && visibleIds.has('A1') && typeof v.age !== 'number';
-  return { R, Rex, V, convR, D: Dout ? { args: Dargs, out: Dout } : null, rows, year: Y, startDate, situation, entities, ageUnknown };
+  return { R, Rex, V, convR, D: Dout ? { args: Dargs, out: Dout } : null, rows, year: Y, corpYear: YC, fiscalEnd: fye, startDate, situation, entities, ageUnknown };
 }
 
 /**

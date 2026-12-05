@@ -7,19 +7,19 @@
     "url": "https://github.com/lruhig8534/kr-dev-tax-mcp",
     "source": "github"
   },
-  "version": "0.1.1",
+  "version": "0.1.2",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "kr-dev-tax-mcp",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "transport": {
         "type": "stdio"
       },
       "environmentVariables": [
         {
           "name": "KR_DEV_TAX_CONSULT",
-          "description": "Set to off to disable consultation intake and related guidance.",
+          "description": "Set to off, false, 0 or no (case-insensitive) to disable consultation intake and related guidance.",
           "isRequired": false,
           "isSecret": false
         },

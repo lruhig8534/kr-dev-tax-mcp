@@ -1,12 +1,12 @@
-import { parseDate, addYears, iso } from '../dates.js';
+import { parseDate, addYears, iso, seoulToday } from '../dates.js';
 export function ventureAlternative(a, now, years = []) {
   const start = parseDate(a.startup_date);
   const deadline = [iso(addYears(start, 3)), '2027-12-31'].sort()[0];
   const date = a.venture_confirm_date?.length === 7 ? `${a.venture_confirm_date}-01` : a.venture_confirm_date;
-  const confirmed = a.venture_confirmed === 'yes' && date && parseDate(date) && date <= iso(now) && date >= a.startup_date && date <= deadline;
+  const confirmed = a.venture_confirmed === 'yes' && date && parseDate(date) && date <= seoulToday(now) && date >= a.startup_date && date <= deadline;
   const ex = a.exclusion_answers || {};
   const excluded = ['succession','reopened_same','expansion'].some(k => ex[k] === 'yes') || ['crypto_trading_brokerage','excluded_professional','video_room','news_provision'].includes(a.industry) || a.is_sme === 'no';
-  const late = !confirmed && iso(now) > deadline;
+  const late = !confirmed && seoulToday(now) > deadline;
   const industryReview = ['other','other_info_comm','education_service'].includes(a.industry);
   const available = excluded || late || (date && !confirmed) ? 'no' : ex.converted_from_sole_prop === 'yes' || industryReview ? 'review' : confirmed ? 'likely' : 'conditional';
   const year = confirmed ? Number(date.slice(0,4)) : Number(a.startup_date.slice(0,4));

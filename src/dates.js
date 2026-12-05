@@ -4,6 +4,24 @@
 /** @param {Date} d */
 export const iso = d => d.toISOString().slice(0, 10);
 
+/** 한국 표준시(UTC+9, 일광절약시간 없음) 차이(밀리초) */
+const KST_OFFSET_MS = 9 * 3600000;
+
+/**
+ * Asia/Seoul 기준 오늘(YYYY-MM-DD). 「오늘·올해」 계산은 모두 이 함수를 쓴다. 테스트는 now로 시각을 넣는다.
+ * @param {Date} [now]
+ */
+export const seoulToday = (now = new Date()) => iso(new Date(+now + KST_OFFSET_MS));
+
+/** Asia/Seoul 기준 올해 @param {Date} [now] */
+export const seoulYear = now => Number(seoulToday(now).slice(0, 4));
+
+/**
+ * 사업연도 라벨. 사업연도 종료일이 속한 연도(종료월 12면 달력연도).
+ * @param {string} isoDate YYYY-MM-DD @param {number} [fye] 사업연도 종료월(기본 12)
+ */
+export const fiscalYearLabel = (isoDate, fye = 12) => Number(isoDate.slice(0, 4)) + (Number(isoDate.slice(5, 7)) > fye ? 1 : 0);
+
 /**
  * YYYY-MM-DD 형식과 실존 날짜를 검사한다. 잘못이면 null.
  * @param {string} s

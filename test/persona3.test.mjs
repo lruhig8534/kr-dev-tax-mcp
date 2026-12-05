@@ -117,7 +117,7 @@ test('7. 개업 첫해: ③에 첫 부가가치세 확정신고와 첫 종합소
   // 지난해 이전 개업은 넣지 않는다
   assert.ok(!runR('R4').report.report.actions.some(x => x.id.startsWith('ACT-FIRST-FILING')));
   // 근거 조문은 정본 basis에 있는 것만
-  for (const id of ['ACT-FIRST-FILING-IND', 'ACT-FIRST-FILING-CORP']) for (const m of TREE.actions[id].text.match(/제\d+조[^,)]*/g)) assert.ok(['제5조제1항·제2항', '제49조제1항', '제70조제1항·제4항', '제5조제1항', '제48조제1항·제3항', '제60조제1항·제3항·제5항'].includes(m.trim()), m);
+  for (const id of ['ACT-FIRST-FILING-IND', 'ACT-FIRST-FILING-CORP']) for (const m of TREE.actions[id].text.match(/제\d+조[^,)]*/g)) assert.ok(['제5조제1항·제2항', '제49조제1항', '제70조제1항·제4항', '제5조제1항', '제48조제1항·제3항', '제60조제1항·제3항·제5항', '제67조제1항', '제90조제4항'].includes(m.trim()), m);
 });
 
 test('공통: 네 조건 진단서의 금지어·내부 코드 없음, ① 3문장 이하, 새 문구는 트리 데이터에 있음', () => {

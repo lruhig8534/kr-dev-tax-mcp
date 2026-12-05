@@ -7,8 +7,10 @@ import { rules, NOW, FORBIDDEN, stripAllowed, EXTRA_URLS } from './helpers.mjs';
 import { PATHS, runPath, ictx, startInterview } from './interview-helpers.mjs';
 import { createHandler } from '../src/rpc.js';
 import { listTools, SERVER_INSTRUCTIONS } from '../src/tools.js';
-import { CONSENT_NOTICE, CONSENT_INSTRUCTION, FAIL_GUIDE, DEFAULT_CONSULT_URL, PRIVACY_URL, clip, sendConsult } from '../src/consult.js';
+import { CONSENT_NOTICE, CONSENT_INSTRUCTION, FAIL_GUIDE, DEFAULT_CONSULT_URL, PRIVACY_URL, clip, sendConsult, _resetCalcSubmitted } from '../src/consult.js';
 import { requestInterviewConsult, buildConsultContent, _resetSubmitted, HEADER } from '../src/interview/consult.js';
+
+test.beforeEach(() => _resetCalcSubmitted());
 
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
@@ -175,13 +177,13 @@ test('원격 오류: 429·5xx·JSON-RPC error·isError·네트워크·15초 시�
     [async () => jsonRes({ jsonrpc: '2.0', id: 1, error: { code: -32000, message: '하루 한도를 넘었습니다' } }), '하루 한도'],
     [async () => jsonRes({ jsonrpc: '2.0', id: 1, result: { isError: true, content: [{ type: 'text', text: 'contact 형식 오류' }] } }), 'contact 형식 오류'],
     [async () => { throw new Error('ECONNRESET'); }, '연결하지 못했습니다'],
-    [(url, init) => new Promise((_, rej) => init.signal.addEventListener('abort', () => { const e = new Error('aborted'); e.name = 'AbortError'; rej(e); })), '15초']
+    [(url, init) => new Promise((_, rej) => init.signal.addEventListener('abort', () => { const e = new Error('aborted'); e.name = 'AbortError'; rej(e); })), '15초', 'receipt_unconfirmed']
   ];
-  for (const [f, want] of cases) {
+  for (const [f, want, status = 'send_failed'] of cases) {
     _resetSubmitted();
     const out = await requestInterviewConsult({ state: doneState(), ...consentArgs }, ctxWith(f, { timeoutMs: 30 }));
     assert.equal(out.sent, false);
-    assert.equal(out.status, 'send_failed');
+    assert.equal(out.status, status);
     assert.ok(out.error.fixes[0].includes(want), out.error.fixes[0]);
     assert.equal(out.guide, FAIL_GUIDE);
     assert.ok(out.report_markdown.includes('## ① 한 줄 결론'));

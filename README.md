@@ -182,7 +182,7 @@ claude mcp add kr-dev-tax -- npx -y kr-dev-tax-mcp
 
 | 환경변수 | 기본 동작과 설정 |
 | --- | --- |
-| `KR_DEV_TAX_CONSULT` | 기본 켬입니다. `off`이면 상담 도구 2개와 상담·요금 안내를 끕니다. |
+| `KR_DEV_TAX_CONSULT` | 기본 켬입니다. `off`·`false`·`0`·`no`(대소문자와 앞뒤 공백은 무시)이면 상담 도구 2개와 상담·요금 안내를 끕니다. |
 | `KR_DEV_TAX_CONSULT_URL` | 생략하면 코드에 정의된 상담 접수 주소를 사용합니다. 변경 주소는 `https://`로 시작해야 하며, 그렇지 않으면 전송하지 않습니다. |
 | `KR_DEV_TAX_ELICITATION` | 지원 클라이언트에서 기본 켬입니다. `off`이면 폼 대신 대화로 질문과 동의를 받습니다. |
 | `KR_DEV_TAX_IMAGES` | 기본 켬입니다. `off`이면 진단서의 대시보드 예시 이미지를 끕니다. 링크는 유지합니다. |

@@ -3,7 +3,7 @@ import { ventureAlternative } from './venture.js';
 // 1번 도구 check_startup_tax_reduction: 조세특례제한법 제6조 창업중소기업 세액감면 판정.
 import { schema, validate } from '../schema.js';
 import { table, val, basisRef } from '../rules.js';
-import { parseDate, iso, addDays, addYears, addMonths, ageAt, daysInclusive, won } from '../dates.js';
+import { parseDate, iso, addDays, addYears, addMonths, ageAt, daysInclusive, won, seoulToday } from '../dates.js';
 import { classifyRegion, normalizeSido, REGION_LABELS } from '../calc/region.js';
 import { incomeTax, individualMinTax } from '../calc/income-tax.js';
 import { corpTax, reduceWithMinTax } from '../calc/corp-tax.js';
@@ -180,7 +180,7 @@ export function checkStartupTaxReduction(args, ctx) {
   if (args?.startup_date && !start) errors.push('입력.startup_date: 실제 존재하는 날짜(YYYY-MM-DD)여야 합니다.');
   if(args?.venture_confirm_date) {
     const vd = args.venture_confirm_date.length===7 ? args.venture_confirm_date+'-01' : args.venture_confirm_date;
-    if(!parseDate(vd) || vd>iso(ctx.now||new Date()) || (start && vd<args.startup_date)) errors.push('벤처기업 확인일은 실제로 존재하는 날짜여야 하며, 창업일 이후부터 오늘까지의 날짜만 입력할 수 있습니다.');
+    if(!parseDate(vd) || vd>seoulToday(ctx.now) || (start && vd<args.startup_date)) errors.push('벤처기업 확인일은 실제로 존재하는 날짜여야 하며, 창업일 이후부터 오늘까지의 날짜만 입력할 수 있습니다.');
   }
   if (args?.birth_date && !parseDate(args.birth_date)) errors.push('입력.birth_date: 실제 존재하는 날짜(YYYY-MM-DD)여야 합니다.');
   if (args?.age_at_startup === undefined && !args?.birth_date) errors.push('입력.age_at_startup: 만 나이 또는 birth_date 중 하나가 필요합니다.');
@@ -196,7 +196,7 @@ export function checkStartupTaxReduction(args, ctx) {
 
   const a = args;
   const now = ctx.now || new Date();
-  const todayIso = iso(now);
+  const todayIso = seoulToday(now);
   const assumptions = [], warnings = [], unverified = [], nextQ = [];
   let needsReview = false;
   const echo = { ...a }; delete echo.birth_date;

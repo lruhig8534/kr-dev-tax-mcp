@@ -1,7 +1,7 @@
 // @ts-check
 // 진단서(4절 7칸 고정 형식). 숫자·비율·연도·조문·판정은 엔진 출력에서만 가져온다.
 import { val, basisRef } from '../rules.js';
-import { won } from '../dates.js';
+import { won, seoulToday, seoulYear, fiscalYearLabel } from '../dates.js';
 import { disclaimer } from '../output.js';
 import { labelOf } from './flow.js';
 import { feeBlock, firstMonthItems, demoLine, situationLine } from './fees.js';
@@ -422,7 +422,7 @@ export function buildReport(tree, state, p, E, ctx) {
     return '';
   };
   if (first) {
-    basisRows.push({ item: '첫 소득 발생연도 가정', result: `첫 소득이 발생한 과세연도를 창업연도(${E.startDate?.slice(0, 4) || E.year})로 가정했습니다. 실제 첫 소득 발생연도가 다르면 감면기간도 달라집니다.`, basis: ref(rules, 'B-TLCA6') });
+    basisRows.push({ item: '첫 소득 발생연도 가정', result: `첫 소득이 발생한 과세연도를 창업연도(${E.startDate ? (E.entities.length === 1 && E.entities[0] === 'corporation' ? fiscalYearLabel(E.startDate, E.fiscalEnd) : E.startDate.slice(0, 4)) : E.year})로 가정했습니다. 실제 첫 소득 발생연도가 다르면 감면기간도 달라집니다.`, basis: ref(rules, 'B-TLCA6') });
     basisRows.push({ item: '첫해 기간과 연환산', result: `첫해는 ${E.startDate}부터 해당 과세연도 말까지로 계산했습니다. ${E.entities.includes('individual') ? '개인은 첫해 수입금액을 연환산하지 않았으며, 1년 미만 기간의 연환산 필요 여부는 확인해야 합니다.' : '법인은 첫 사업연도가 1년 미만이면 일수·월수 기준으로 연환산해 비교합니다.'}`, basis: ref(rules, 'B-TLCA6') });
   }
   if (unset) {
@@ -520,7 +520,7 @@ export function buildReport(tree, state, p, E, ctx) {
   if (['run_ind', 'ind_to_corp'].includes(E.situation) && E.V) acts.push('ACT-CONVERSION');
   if (v.stage === 'pre') acts.push('ACT-REGISTER');
   // 개업 첫해(등록 전·올해 개업): 첫 부가가치세 확정신고와 첫 종합소득세·법인세 신고 기한(3차 페르소나 R1)
-  const today = (ctx.now || new Date()).toISOString().slice(0, 10);
+  const today = seoulToday(ctx.now);
   const fStart = v.start_date ? E.startDate : null;
   const fEntity = ['pre_ind', 'run_ind'].includes(E.situation) ? 'individual' : ['pre_corp', 'run_corp'].includes(E.situation) ? 'corporation' : null;
   if (fStart && fEntity && (v.stage === 'pre' || fStart.slice(0, 4) === today.slice(0, 4))) {
@@ -528,8 +528,14 @@ export function buildReport(tree, state, p, E, ctx) {
     const FF = tree.report.first_filing;
     const dt = (/** @type {any} */ x) => `${x.date}${x.moved ? FF.moved.replace('{raw}', x.raw) : ''}`;
     const id = fEntity === 'individual' ? 'ACT-FIRST-FILING-IND' : 'ACT-FIRST-FILING-CORP';
-    const vals = /** @type {Record<string,string>} */ ({ simple: ff.simple ? FF.simple.replace('{date}', dt(ff.simple)) : '', fiscal: v.fiscal_year_end_month ? '' : FF.fiscal_default, registration: FF.preregistration, vat_label: ff.next ? FF.next : FF.first, S: ff.S, E: ff.E, vat: dt(ff.vat), year: String(ff.year ?? ''), income: ff.income ? dt(ff.income) : '', fy_end: ff.fy_end || '', corp: ff.corp ? dt(ff.corp) : '', pre: ff.P ? A[id].pre.replace('{S}', ff.S).replace('{P}', ff.P).replace('{pvat}', dt(ff.pvat)) : '' });
-    A[id].text = A[id].text.replace(/\{(\w+)\}/g, (/** @type {string} */ m, /** @type {string} */ k) => (k in vals ? vals[k] : m));
+    // 다음 과세기간의 예정 기간: 직전 과세기간 공급가액에 따라 예정신고 또는 예정고지(부가가치세법 제48조①·③, 시행령 제90조④). 숫자는 rules 값.
+    const preVals = /** @type {Record<string,string>} */ ({ S: ff.S, P: ff.P || '', pvat: ff.pvat ? dt(ff.pvat) : '', prevS: ff.prevS || '', prevE: ff.prevE || '',
+      threshold: `${won(val(rules, 'vat_preliminary_corp_threshold'))}원`, ratio: `${Math.round(val(rules, 'vat_preliminary_notice_ratio') * 100)}%`, min: `${won(val(rules, 'vat_preliminary_notice_min'))}원` });
+    const fillPre = (/** @type {string} */ s) => s.replace(/\{(\w+)\}/g, (/** @type {string} */ m, /** @type {string} */ k) => (k in preVals ? preVals[k] : m));
+    // 신청일을 받아 과세기간을 계산했으면 「기한이 달라질 수 있습니다」를 붙이지 않는다.
+    const vals = /** @type {Record<string,string>} */ ({ simple: ff.simple ? (ff.simple_past ? FF.simple_past : FF.simple).replace('{date}', dt(ff.simple)) : '', fiscal: v.fiscal_year_end_month ? '' : FF.fiscal_default, registration: v.apply_date ? '' : FF.preregistration, vat_label: ff.next ? FF.next : FF.first, S: ff.S, E: ff.E, vat: dt(ff.vat), year: String(ff.year ?? ''), income: ff.income ? dt(ff.income) : '', fy_end: ff.fy_end || '', corp: ff.corp ? dt(ff.corp) : '', pre: ff.P ? ` ${fillPre(ff.pre_kind === 'next' ? A[id].pre_next : A[id].pre)}` : '' });
+    A[id].text = A[id].text.replace(/\{(\w+)\}/g, (/** @type {string} */ m, /** @type {string} */ k) => (k in vals ? vals[k] : m))
+      .replace(/ {2,}/g, ' ').replace(/\n{3,}/g, '\n\n').replace(/^\n+/, '');
     A[id].deadline = ff.vat.date;
     acts.push(id);
   }
@@ -801,7 +807,7 @@ export function buildReport(tree, state, p, E, ctx) {
     consult.exit_review = EX.situations.includes(E.situation) && (EX.dilution.includes(v.dilution_risk) || EX.stock_option.includes(v.stock_option)) ? EX.line : null;
     const fm = firstMonthItems(tree, actions, [...assumptionsTop, ...assumptionsExpert]);
     consult.first_month = fm.length ? { intro: tree.report.consult_first_month.intro, items: fm } : null;
-    consult.fees = feeBlock(tree, rules, v, state.a?.A5, Number((ctx.now || new Date()).toISOString().slice(0, 4)), profitIn);
+    consult.fees = feeBlock(tree, rules, v, state.a?.A5, seoulYear(ctx.now), profitIn);
     consult.demo = { line: demoLine(tree), url: tree.report.consult_demo.url };
   }
 
