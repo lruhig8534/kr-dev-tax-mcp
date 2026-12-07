@@ -280,9 +280,9 @@ test('11. 운영 중 월 기장료 문구는 사업 형태가 정해졌으면 �
   assert.ok(und.includes('개인') && und.includes('법인'));
 });
 
-test('버전 0.1.2: package.json·server.json·서버 보고 버전', async () => {
-  assert.equal(pkg.version, '0.1.2');
+test('버전 0.1.3: package.json·server.json·서버 보고 버전', async () => {
+  assert.equal(pkg.version, '0.1.3');
   const sj = JSON.parse(readFileSync(new URL('../server.json', import.meta.url), 'utf8'));
-  assert.equal(sj.version, '0.1.2');
-  assert.ok(sj.packages.every(p => p.version === '0.1.2'));
+  assert.equal(sj.version, '0.1.3');
+  assert.ok(sj.packages.every(p => p.version === '0.1.3'));
 });
