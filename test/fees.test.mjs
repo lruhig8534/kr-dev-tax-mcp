@@ -185,7 +185,7 @@ test('2. 첫 달 확인 항목: 장부·증빙·계약서로 확인할 것만 �
 
 test('⑥ 배치: 안내 3줄 아래 → 법인 연결 → 첫 달 확인 → 요금 구간 → 대시보드 예시 → 상담 신청 문장', () => {
   const md = six(run(Q.Q3));
-  const order = [C.consult_about[2], C.consult_continuity.line, C.consult_first_month.intro, '요금 구간(요금표 기준일 2026-12-01)', '재무 대시보드 화면 예시(가상 데모 회사, 실제 고객 데이터 아님): https://dashboard.by' + 'ndtax.com/?demo=1', C.consult_line.split('\n\n').pop()];
+  const order = [C.consult_about[2], C.consult_continuity.line, C.consult_first_month.intro, '요금 구간(요금표 기준일 2026-12-01)', '재무 대시보드 화면 예시(가상 데모 회사, 실제 고객 데이터 아님): https://demo.by' + 'ndtax.com/', C.consult_line.split('\n\n').pop()];
   const idx = order.map(x => md.indexOf(x));
   assert.ok(idx.every(i => i >= 0), JSON.stringify(idx));
   assert.deepEqual([...idx].sort((a, b) => a - b), idx);

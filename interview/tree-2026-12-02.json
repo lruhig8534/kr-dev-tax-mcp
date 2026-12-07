@@ -2655,7 +2655,7 @@
     },
     "consult_demo": {
       "line": "재무 대시보드 화면 예시(가상 데모 회사, 실제 고객 데이터 아님): {url}",
-      "url": "https://dashboard.byndtax.com/?demo=1",
+      "url": "https://demo.byndtax.com/",
       "image_file": "assets/cap_home_261027.jpg",
       "image_mime": "image/jpeg",
       "image_caption": "아래는 가상 데모 회사의 재무 대시보드 화면입니다(실제 고객 데이터 아님). 이미지가 보이지 않으면 데모 주소를 열어 보세요: {url}"

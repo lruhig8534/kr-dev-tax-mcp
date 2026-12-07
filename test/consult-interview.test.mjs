@@ -262,7 +262,7 @@ test('금지어 예외 범위: 두 URL 문자열만 예외, 접수 주소는 src
   assert.deepEqual(where(DEFAULT_CONSULT_URL), ['src/consult.js']);
   assert.deepEqual(where(PRIVACY_URL), ['README.md', 'src/consult.js']);
   // 요금 페이지·대시보드 데모 주소는 트리 데이터 한 곳에만 둔다(코드에 하드코딩하지 않음)
-  assert.deepEqual(EXTRA_URLS, ['https://insight.by' + 'ndtax.com/pricing', 'https://dashboard.by' + 'ndtax.com/?demo=1', 'https://insight.by' + 'ndtax.com/start']);
+  assert.deepEqual(EXTRA_URLS, ['https://insight.by' + 'ndtax.com/pricing', 'https://demo.by' + 'ndtax.com/', 'https://insight.by' + 'ndtax.com/start']);
   // 옮기는 절차 주소(…/start)는 처리방침 주소(…/startup-guide/…)의 앞부분과 겹치므로 주소 끝 경계까지 맞춰 찾는다.
   const whereExact = u => { const re = new RegExp(u.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\w/?=&.-])'); return walk(root).filter(f => re.test(readFileSync(f, 'utf8'))).map(f => relative(root, f)).sort(); };
   for (const u of EXTRA_URLS) assert.deepEqual(whereExact(u), ['interview/tree-2026-12-02.json'], u);
